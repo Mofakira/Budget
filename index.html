@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl" class="" style="--sys-bottom: #151515; --app-height: 720.3333129882812px;"><head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
@@ -17,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مدبر الميزانية">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;family=Cairo:wght@600;700;800&amp;display=swap" rel="stylesheet">
 <script>
 /* مزامنة لون شريطي النظام (الحالة العلوي + أزرار التنقل السفلي) مع الوضع الفاتح/المظلم.
    بعض المتصفحات/أغلفة WebView لا تلتقط تغيير content في وسم موجود، لذا يُعاد إنشاء الوسم كاملاً.
@@ -278,6 +277,7 @@ button.sy-row:active{background:rgba(214,49,108,.06)}
 .sy-save{color:#fff;background:linear-gradient(135deg,var(--rose),#f28c28);box-shadow:0 8px 18px var(--rose-glow)}
 .sy-cancel{background:var(--cream);color:var(--muted);border:1.5px solid var(--line)}
 .sy-save:active,.sy-cancel:active{transform:scale(.97)}
+.sy-go{background:var(--rose);box-shadow:none;border-radius:16px;padding:14px;font-size:16px}
 body.dark-mode .sy-head,body.dark-mode .sy-group{background:var(--dark-card);border-color:var(--dark-line);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 body.dark-mode .sy-group>.sy-row:not(:first-child){border-top-color:var(--dark-line)}
 body.dark-mode .sy-ic{background:rgba(214,49,108,.18);color:#FF6FA3}
@@ -286,15 +286,15 @@ body.dark-mode .sy-in,body.dark-mode .sy-cancel{background:rgba(255,255,255,.06)
 body.dark-mode .sy-msg{color:#FF6FA3}
 
 </style>
-</head>
-<body>
+<meta name="theme-color" content="#151515"><meta name="msapplication-navbutton-color" content="#151515"></head>
+<body class="">
 <script>
 (function(){try{var d=localStorage.getItem('exam-app-dark-mode');if(d==='1'||d==='0'){var on=d==='1';document.documentElement.classList.toggle('dark-mode',on);document.body.classList.toggle('dark-mode',on);if(window.__syncSystemBars)window.__syncSystemBars(on);}}catch(e){}})();
 </script>
-<div id="smart-auth-gate">
+<div id="smart-auth-gate" class="">
   <div class="smart-auth-card">
     <div class="smart-auth-head">
-      <div class="smart-auth-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M6 6l10-3v3M16 13h5"/></svg></div>
+      <div class="smart-auth-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M6 6l10-3v3M16 13h5"></path></svg></div>
       <h2>مدبر الميزانية</h2>
       <p>سجّل الدخول للمتابعة</p>
     </div>
@@ -302,7 +302,7 @@ body.dark-mode .sy-msg{color:#FF6FA3}
       <div class="smart-auth-group"><label for="smartAuthUser">اسم المستخدم</label><input id="smartAuthUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div class="smart-auth-group"><label for="smartAuthPin">القن السري</label><input id="smartAuthPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••"></div>
       <button class="smart-auth-btn" type="submit">دخول</button>
-      <button class="smart-auth-bio-btn" id="smartAuthBioBtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>الدخول بالبصمة</button>
+      <button class="smart-auth-bio-btn" id="smartAuthBioBtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"></path><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M8.65 22c.21-.66.45-1.32.57-2"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M21.8 16c.2-2 .131-5.354 0-6"></path><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"></path></svg>الدخول بالبصمة</button>
       <div class="smart-auth-msg" id="smartAuthMsg" role="alert"></div>
     </form>
   </div>
@@ -1008,6 +1008,172 @@ window.addEventListener('popstate', function(){
   if(typeof layerBack==='function'){ try{ layerBack(); }catch(e){} }
 });
 
+/* ---------------- تصدير/استيراد ملف إكسيل للعمليات ---------------- */
+let xlsxLoadPromise = null;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(xlsxLoadPromise) return xlsxLoadPromise;
+  xlsxLoadPromise = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = ()=>{ if(window.XLSX) resolve(window.XLSX); else { xlsxLoadPromise = null; reject(new Error('xlsx')); } };
+    s.onerror = ()=>{ xlsxLoadPromise = null; reject(new Error('xlsx')); };
+    document.head.appendChild(s);
+  });
+  return xlsxLoadPromise;
+}
+async function saveBinaryFile(bytes, mimeType, filename, successMsg){
+  let lastError = null;
+  try{
+    const blob = new Blob([bytes], {type:mimeType});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ try{ a.remove(); URL.revokeObjectURL(url); }catch(e){} }, 10000);
+    showToast(successMsg);
+    return true;
+  }catch(err){ lastError = err; }
+  try{
+    const u8 = new Uint8Array(bytes); let bin = '';
+    for(let i=0;i<u8.length;i+=0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i,i+0x8000));
+    const b64 = btoa(bin);
+    const an = window.Android || window.android || window.AndroidInterface;
+    if(an){
+      if(typeof an.downloadFile==='function' && an.downloadFile(filename,mimeType,b64)!==false){ showToast(successMsg); return true; }
+      if(typeof an.saveFileBase64==='function' && an.saveFileBase64(filename,mimeType,b64)!==false){ showToast(successMsg); return true; }
+    }
+  }catch(err){ lastError = err; }
+  console.error('Binary file save failed:', lastError);
+  showToast('تعذّر حفظ الملف');
+  return false;
+}
+const XLS_BASE_CATS = {salary:'الراتب',extra:'دخل إضافي',home:'السكن',food:'التغذية',move:'النقل',bills:'الفواتير',health:'الصحة',edu:'التعليم',fun:'الترفيه',shop:'التسوق',save:'ادخار'};
+const xlsNorm = s => String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase();
+const xlsP2 = n => String(n).padStart(2,'0');
+const r2 = n => Math.round((+n||0)*100)/100;
+/* أثر العملية على رصيد حسابها: الدخل + والمصروف − (مع تحويل الدرهم إلى الأورو). t.v = المبلغ المطبق فعلاً */
+function applyTxBal(D,t,dir){
+  const ac = D.acc[t.ac]; if(!ac) return;
+  if(dir>0) t.v = (ac.cur==='EUR' && +ac.rate>0) ? r2(t.a/ac.rate) : r2(t.a);
+  ac.bal = r2((+ac.bal||0) + dir*(t.k==='in'?1:-1)*(t.v!=null?t.v:t.a));
+}
+const xlsAccLabel = a => a.kind ? a.n : a.n+' — '+a.b;
+function xlsCatNames(D){
+  const m = Object.assign({}, XLS_BASE_CATS);
+  (D.customCats||[]).forEach(c=>{ if(c && c.id && c.n && !m[c.id]) m[c.id] = c.n; });
+  const ov = D.catOv || {};
+  Object.keys(ov).forEach(k=>{ if(m[k] && ov[k] && ov[k].n) m[k] = ov[k].n; });
+  return m;
+}
+function xlsSerial(ds){
+  return Math.round((Date.UTC(+ds.slice(0,4), +ds.slice(5,7)-1, +ds.slice(8,10)) - Date.UTC(1899,11,30)) / 864e5);
+}
+async function xlsExportData(D){
+  const X = await loadXLSX(), CN = xlsCatNames(D);
+  const tx = D.tx.filter(t=>t && /^\d{4}-\d{2}-\d{2}/.test(t.d)).slice().sort((a,b)=>a.d.localeCompare(b.d) || ((a.id||0)-(b.id||0)));
+  const aoa = [['التاريخ','نوع العملية','العملية','المبلغ','الحساب']];
+  tx.forEach(t=>{
+    const ac = D.acc[t.ac];
+    aoa.push([{t:'n', v:xlsSerial(t.d), z:'dd/mm/yyyy'}, t.k==='in'?'دخل':'مصروف', t.ot || CN[t.cat] || t.cat || '', Number(t.a)||0, ac ? xlsAccLabel(ac) : '']);
+  });
+  const ws = X.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{wch:14},{wch:13},{wch:26},{wch:14},{wch:30}];
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws, 'العمليات');
+  wb.Workbook = {Views:[{RTL:true}]};
+  return X.write(wb, {bookType:'xlsx', type:'array'});
+}
+function xlsParseDate(v){
+  let y, m, d;
+  if(v instanceof Date && !isNaN(v)){ y=v.getFullYear(); m=v.getMonth()+1; d=v.getDate(); }
+  else if(typeof v==='number' && isFinite(v) && v>0){
+    const dt = new Date(Date.UTC(1899,11,30) + Math.round(v)*864e5);
+    y=dt.getUTCFullYear(); m=dt.getUTCMonth()+1; d=dt.getUTCDate();
+  } else {
+    const s = String(v==null?'':v).trim(); let g;
+    if((g = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))){ y=+g[1]; m=+g[2]; d=+g[3]; }
+    else if((g = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))){ d=+g[1]; m=+g[2]; y=+g[3]; }
+    else return '';
+  }
+  const chk = new Date(Date.UTC(y, m-1, d));
+  if(y<1900 || y>2200 || chk.getUTCFullYear()!==y || chk.getUTCMonth()!==m-1 || chk.getUTCDate()!==d) return '';
+  return y+'-'+xlsP2(m)+'-'+xlsP2(d);
+}
+function xlsParseAmount(c){
+  if(!c || c.t==='e' || c.v==null) return NaN;
+  let v = c.v;
+  if(typeof v==='string'){
+    v = v.replace(/[\s\u00a0]/g,'');
+    if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g,''); else v = v.replace(',', '.');
+    if(!/^-?\d+(\.\d+)?$/.test(v)) return NaN;
+    v = parseFloat(v);
+  }
+  if(typeof v!=='number' || !isFinite(v) || v<=0) return NaN;
+  return Math.round(v*100)/100;
+}
+function xlsReadRows(X, buf){
+  const wb = X.read(buf, {type:'array'});
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  if(!ws || !ws['!ref']) return {rows:[], bad:0};
+  const rg = X.utils.decode_range(ws['!ref']);
+  const cell = (r,c)=>ws[X.utils.encode_cell({r,c})];
+  const text = c => (c && c.t!=='e' && c.v!=null) ? String(c.v).trim() : '';
+  let map = {d:rg.s.c, k:rg.s.c+1, n:rg.s.c+2, a:rg.s.c+3, c:rg.s.c+4}, start = rg.s.r;
+  for(let r=rg.s.r; r<=Math.min(rg.e.r, rg.s.r+5); r++){
+    const m = {};
+    for(let c=rg.s.c; c<=rg.e.c; c++){
+      const t = text(cell(r,c));
+      if(t==='التاريخ') m.d=c; else if(t==='نوع العملية') m.k=c; else if(t==='العملية') m.n=c; else if(t==='المبلغ') m.a=c; else if(t==='الحساب') m.c=c;
+    }
+    if(m.d!==undefined){ map = Object.assign({k:m.d+1, n:m.d+2, a:m.d+3, c:m.d+4}, m); start = r+1; break; }
+  }
+  const rows = []; let bad = 0;
+  for(let r=start; r<=rg.e.r; r++){
+    const cd = cell(r,map.d), ck = cell(r,map.k), cn = cell(r,map.n), ca = cell(r,map.a), cc = cell(r,map.c);
+    if(!cd && !ck && !cn && !ca && !cc) continue;
+    const d = (cd && cd.t!=='e') ? xlsParseDate(cd.v) : '';
+    const kt = text(ck);
+    const k = /دخل|إيراد|ايراد/.test(kt) ? 'in' : (/مصروف|مصاريف|خرج/.test(kt) ? 'out' : '');
+    const a = xlsParseAmount(ca);
+    if(!d || !k || isNaN(a)){ bad++; continue; }
+    rows.push({d, k, name:text(cn), a, acc:text(cc)});
+  }
+  return {rows, bad};
+}
+function xlsMerge(D, rows){
+  if(!Array.isArray(D.tx)) D.tx = [];
+  if(!Array.isArray(D.opTypes)) D.opTypes = [];
+  const CN = xlsCatNames(D), catByName = {};
+  Object.keys(CN).forEach(k=>{ catByName[xlsNorm(CN[k])] = k; });
+  const ops = {};
+  D.opTypes.forEach(o=>{ const n = xlsNorm(o.name); (ops[n] = ops[n] || []).push(o); });
+  const accMap = {};
+  D.acc.forEach((a,i)=>{ [xlsAccLabel(a), a.n, a.b].forEach(s=>{ const n = xlsNorm(s); if(n && !(n in accMap)) accMap[n] = i; }); });
+  const keyOf = (d,k,name,a,ac)=>d+'|'+k+'|'+xlsNorm(name)+'|'+Math.round(a*100)+'|'+ac;
+  const have = {};
+  D.tx.forEach(t=>{ const key = keyOf(t.d, t.k, t.ot || CN[t.cat] || t.cat || '', Number(t.a)||0, t.ac); have[key] = (have[key]||0) + 1; });
+  let seq = Date.now(), added = 0, dup = 0, newTypes = 0, defaulted = 0;
+  rows.forEach(r=>{
+    const n = xlsNorm(r.name); let cat, ot;
+    const list = ops[n];
+    if(n && list && list.length){ const f = list.find(o=>r.k==='in' ? o.inn : o.out) || list[0]; cat = f.cat; ot = f.name; }
+    else if(n && catByName[n]){ cat = catByName[n]; ot = ''; }
+    else {
+      cat = r.k==='in' ? 'extra' : 'shop'; ot = r.name;
+      if(n){ const o = {id:++seq, cat, name:ot, out:r.k==='out', inn:r.k==='in', prices:[]}; D.opTypes.push(o); (ops[n] = ops[n] || []).push(o); newTypes++; }
+    }
+    let ac = accMap[xlsNorm(r.acc)];
+    if(ac===undefined){ ac = 0; defaulted++; }
+    const key = keyOf(r.d, r.k, ot || CN[cat] || '', r.a, ac);
+    if(have[key]>0){ have[key]--; dup++; return; }
+    const t={id:++seq, d:r.d, k:r.k, cat, a:r.a, ac, nt:'', ot};
+    D.tx.push(t); applyTxBal(D,t,1);
+    added++;
+  });
+  return {added, dup, newTypes, defaulted};
+}
+
 /* ---------------- الإعدادات: المظهر + النسخ الاحتياطي ---------------- */
 async function renderAppSettings(){
   const darkOn = await getDarkMode();
@@ -1017,6 +1183,7 @@ async function renderAppSettings(){
   const icUser = I('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-3.9 3.7-6.5 7.5-6.5s6.9 2.6 7.5 6.5"/>');
   const icFinger = I('<path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>');
   const icBackup = I('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M12 16v-5"/><path d="M9.7 13.2L12 10.9l2.3 2.3"/>');
+  const icSheet = I('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 10h18M3 15h18M9 4v16"/>');
   const icInstall = I('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>');
   const icMoon = I('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
   const icSun = I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
@@ -1031,7 +1198,7 @@ async function renderAppSettings(){
     <h2>الإعدادات</h2>
     <button class="exit-btn" id="exitHome" title="الخروج">${ic.exit}</button>
   </div>
-  <div class="screen sy" style="min-height:calc(var(--app-height, 100vh) - 66px);">
+  <div class="screen sy" style="min-height:calc(var(--app-height, 100vh) - 66px);padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));flex:none;">
     <div class="sy-head st-section" style="--i:0">
       <div class="sy-badge">${appMark}</div>
       <div><b>تدبير الميزانية</b><small>مساحتك لتتبع ميزانيتك</small></div>
@@ -1079,15 +1246,28 @@ async function renderAppSettings(){
 
     <div class="st-section" style="--i:3">
       <div class="sy-group">
+        <button class="sy-row" id="settingsXlsBtn" type="button" aria-expanded="false" aria-controls="syXlsFold">
+          <span class="sy-ic">${icSheet}</span>
+          <span class="sy-txt"><b>تحميل البيانات</b><small>تصدير البيانات أو استيرادها</small></span>${icChev}
+        </button>
+        <div class="sy-fold" id="syXlsFold"><div>
+          <div class="sy-form">
+            <div class="sy-actions">
+              <button type="button" class="sy-cancel" id="setXlsExport">تصدير البيانات</button>
+              <button type="button" class="sy-cancel" id="setXlsImport">استيراد البيانات</button>
+            </div>
+          </div>
+        </div></div>
+        <input type="file" id="setXlsFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none">
         <button class="sy-row" id="settingsDataBtn" type="button" aria-expanded="false" aria-controls="syDataFold">
           <span class="sy-ic">${icBackup}</span>
-          <span class="sy-txt"><b>تحميل البيانات</b><small>تصدير البيانات أو استيرادها</small></span>${icChev}
+          <span class="sy-txt"><b>تحميل نسخة احتياطية</b><small>تصدير نسخة أو استيرادها</small></span>${icChev}
         </button>
         <div class="sy-fold" id="syDataFold"><div>
           <div class="sy-form">
             <div class="sy-actions">
-              <button type="button" class="sy-cancel" id="setExport">تصدير البيانات</button>
-              <button type="button" class="sy-cancel" id="setImport">استيراد البيانات</button>
+              <button type="button" class="sy-cancel" id="setExport">تصدير نسخة</button>
+              <button type="button" class="sy-cancel" id="setImport">استيراد نسخة</button>
             </div>
           </div>
         </div></div>
@@ -1098,9 +1278,49 @@ async function renderAppSettings(){
         </button>
       </div>
     </div>
+    <div class="st-section" style="--i:4">
+      <div class="sy-group">
+        <button class="sy-row" id="settingsStatsBtn" type="button">
+          <span class="sy-ic">${I('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>')}</span>
+          <span class="sy-txt"><b>الإحصائيات</b><small>المداخيل والمصاريف والحركية</small></span>${icChev}
+        </button>
+      </div>
+    </div>
+
+    <div class="st-section" style="--i:5">
+      <div class="sy-group">
+        <button class="sy-row" id="settingsResetBtn" type="button" aria-expanded="false">
+          <span class="sy-ic">${I('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')}</span>
+          <span class="sy-txt"><b>إعادة الضبط</b><small>حذف العمليات وتصفير الأرصدة</small></span>${icChev}
+        </button>
+        <div class="sy-fold" id="syResetFold"><div>
+          <form class="sy-form" id="syResetForm" autocomplete="off">
+            <label for="syResetPin">كلمة المرور (القن السري)</label>
+            <input class="sy-in" id="syResetPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+            <div class="sy-msg" id="syResetMsg" aria-live="polite">تبقى أسماء العمليات والحسابات والفئات.</div>
+            <div class="sy-actions"><button type="submit" class="sy-save sy-go">إعادة الضبط</button></div>
+          </form>
+        </div></div>
+      </div>
+    </div>
   </div>`;
 
   mountSettingsBar();
+  document.getElementById('settingsStatsBtn').onclick = openStatsScreen;
+  const resetBtn = document.getElementById('settingsResetBtn');
+  resetBtn.onclick = ()=>{ const open = document.getElementById('syResetFold').classList.toggle('open'); resetBtn.setAttribute('aria-expanded', String(open)); };
+  document.getElementById('syResetForm').onsubmit = async e=>{
+    e.preventDefault();
+    const pin = document.getElementById('syResetPin'), out = document.getElementById('syResetMsg');
+    if(pin.value.trim() !== readCreds().pin){ out.textContent = 'كلمة المرور غير صحيحة.'; return; }
+    if(!confirm('سيتم حذف جميع العمليات وتصفير أرصدة الحسابات نهائياً. هل تريد المتابعة؟')) return;
+    let D=null; try{ D = JSON.parse(await storageGet(APP_CFG.dataKey,false)); }catch(err){}
+    if(!D || !Array.isArray(D.acc)){ out.textContent = 'لا توجد بيانات محفوظة.'; return; }
+    D.tx = []; D.acc.forEach(a=>{ a.bal = 0; });
+    await storageSet(APP_CFG.dataKey, JSON.stringify(D), false);
+    pin.value=''; out.textContent='';
+    showToast('تمت إعادة الضبط');
+  };
   const dataBtn = document.getElementById('settingsDataBtn');
   dataBtn.onclick = ()=>{ const open = document.getElementById('syDataFold').classList.toggle('open'); dataBtn.setAttribute('aria-expanded', String(open)); };
   document.getElementById('setExport').onclick = async ()=>{
@@ -1125,6 +1345,47 @@ async function renderAppSettings(){
       showToast('تم استيراد البيانات');
       history.back();
     }catch(e){ showToast('الملف غير صالح لهذا التطبيق'); }
+  };
+  /* تحميل البيانات: تصدير/استيراد العمليات بملف إكسيل (دمج دون تكرار) */
+  const xlsBtn = document.getElementById('settingsXlsBtn');
+  xlsBtn.onclick = ()=>{ const open = document.getElementById('syXlsFold').classList.toggle('open'); xlsBtn.setAttribute('aria-expanded', String(open)); };
+  const readStoredData = async ()=>{
+    let raw=null; try{ raw = await storageGet(APP_CFG.dataKey,false); }catch(e){}
+    try{ return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+  };
+  document.getElementById('setXlsExport').onclick = async ()=>{
+    const D = await readStoredData();
+    if(!D || !Array.isArray(D.tx) || !D.tx.length){ showToast('لا توجد عمليات لتصديرها بعد'); return; }
+    try{
+      const bytes = await xlsExportData(D);
+      await saveBinaryFile(bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buildStampedFilename('Budget Data','xlsx'), 'تم تصدير ملف إكسيل');
+    }catch(e){ console.error(e); showToast('تعذر إنشاء ملف إكسيل — تحقق من الاتصال بالإنترنت'); }
+  };
+  const xlsIn = document.getElementById('setXlsFile');
+  document.getElementById('setXlsImport').onclick = ()=> xlsIn.click();
+  xlsIn.onchange = async ()=>{
+    const f = xlsIn.files && xlsIn.files[0]; xlsIn.value='';
+    if(!f) return;
+    let X; try{ X = await loadXLSX(); }catch(e){ showToast('تعذر تحميل مكتبة إكسيل — تحقق من الاتصال بالإنترنت'); return; }
+    let parsed; try{ parsed = xlsReadRows(X, await f.arrayBuffer()); }catch(e){ showToast('ملف إكسيل غير صالح'); return; }
+    if(!parsed.rows.length){ showToast('لا توجد عمليات صالحة في هذا الملف'); return; }
+    const D = await readStoredData();
+    if(!D || !Array.isArray(D.acc) || !D.acc.length){ showToast('أضف حساباً في الميزانية أولاً ثم أعد الاستيراد'); return; }
+    const sim = xlsMerge(JSON.parse(JSON.stringify(D)), parsed.rows);
+    if(!sim.added){ showToast('لا توجد عمليات جديدة — كل البيانات موجودة مسبقاً'); return; }
+    let msg = 'سيتم دمج '+sim.added+' عملية جديدة في بيانات التطبيق';
+    if(sim.dup) msg += ' (تم تجاهل '+sim.dup+' عملية موجودة مسبقاً)';
+    if(parsed.bad) msg += ' (تم تجاهل '+parsed.bad+' سطر غير صالح)';
+    msg += '.';
+    if(sim.defaulted) msg += '\nالعمليات دون حساب محدد ('+sim.defaulted+') ستُسجَّل في الحساب الأول: «'+(D.acc[0].kind ? D.acc[0].n : D.acc[0].n+' — '+D.acc[0].b)+'».';
+    msg += '\nستُضاف المداخيل (+) وتُخصم المصاريف (−) من أرصدة الحسابات المعنية.\nهل تريد المتابعة؟';
+    if(!confirm(msg)) return;
+    try{
+      xlsMerge(D, parsed.rows);
+      await storageSet(APP_CFG.dataKey, JSON.stringify(D), false);
+      showToast('تم دمج '+sim.added+' عملية');
+      history.back();
+    }catch(e){ console.error(e); showToast('تعذر حفظ البيانات المستوردة'); }
   };
   document.getElementById('settingsDownloadAppBtn').onclick=()=>{ downloadAppHTML(); };
   document.getElementById('settingsAuthBioBtn').onclick=()=>{ if(window.registerSmartNotebookBiometric) window.registerSmartNotebookBiometric(); };
@@ -1165,6 +1426,76 @@ async function renderAppSettings(){
     catch(err){ msg.textContent = 'تعذر حفظ البيانات على هذا الجهاز.'; return; }
     setFold(false);
     showToast('تم تحديث إعدادات المستخدم');
+  };
+}
+
+async function openStatsScreen(){
+  let D=null; try{ D = JSON.parse(await storageGet(APP_CFG.dataKey,false)); }catch(e){}
+  if(!D || !Array.isArray(D.tx) || !Array.isArray(D.acc)){ showToast('لا توجد بيانات بعد'); return; }
+  const CN = xlsCatNames(D), name = t => t.ot || CN[t.cat] || t.cat;
+  const AR = ['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+  const money = n => r2(n).toLocaleString('en-US',{maximumFractionDigits:2}).replace(/,/g,' ');
+  const years = [...new Set(D.tx.map(t=>t.d.slice(0,4)).concat(String(new Date().getFullYear())))].sort().reverse();
+  const opt = (v,l)=>'<option value="'+esc(v).replace(/"/g,'&quot;')+'">'+esc(l)+'</option>';
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:90;background:var(--cream);color:var(--ink);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 30px';
+  const field = (id,label,opts)=>'<label for="'+id+'">'+label+'</label><select class="sy-in" id="'+id+'">'+opts+'</select>';
+  ov.innerHTML = '<div style="max-width:430px;margin:0 auto">'
+    +'<div class="topbar" style="padding:0 0 12px"><button type="button" class="back" id="xBack" aria-label="رجوع">✕</button><h2>الإحصائيات</h2><span class="spacer"></span></div>'
+    +'<div class="sy-actions"><button type="button" class="sy-cancel" data-k="in">المداخيل</button><button type="button" class="sy-cancel" data-k="out">المصاريف</button><button type="button" class="sy-cancel" data-k="all">الحركية</button></div>'
+    +'<div id="xForm" hidden><div class="sy-form" style="opacity:1;transform:none;padding:8px 0">'
+    +field('xAcc','الحساب', opt('','الجميع')+D.acc.map((a,i)=>opt(i, a.kind?a.n:a.n+' — '+a.b)).join(''))
+    +field('xOp','نوع العملية','')
+    +field('xPer','العرض حسب', opt('m','الشهر')+opt('y','السنة'))
+    +'<div id="xYearW" style="display:contents">'+field('xYear','السنة', opt('all','الكل')+years.map(y=>opt(y,y)).join(''))+'</div>'
+    +'<div class="sy-actions" style="margin-top:12px"><button type="button" class="sy-save sy-go" id="xShow">عرض المبيان</button></div></div></div>'
+    +'<div id="xChart"></div></div>';
+  document.body.appendChild(ov);
+  const el = id => ov.querySelector('#'+id);
+  el('xYear').value = years[0];
+  let kind = 'in';
+  const clear = ()=>{ el('xChart').innerHTML=''; };
+  el('xBack').onclick = ()=> ov.remove();
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+    kind = b.dataset.k;
+    ov.querySelectorAll('[data-k]').forEach(x=>{ x.style.background = x===b?'var(--rose,#D6316C)':''; x.style.color = x===b?'#fff':''; });
+    const list = [...new Set(D.tx.filter(t=>kind==='all'||t.k===kind).map(name)
+      .concat((D.opTypes||[]).filter(o=>kind==='all'||(kind==='in'?o.inn:o.out)).map(o=>o.name)))];
+    el('xOp').innerHTML = opt('','الكل')+list.map(n=>opt(n,n)).join('');
+    el('xForm').hidden = false; clear();
+  });
+  el('xPer').onchange = ()=>{ el('xYearW').style.display = el('xPer').value==='m'?'contents':'none'; clear(); };
+  ['xAcc','xOp','xYear'].forEach(id=>el(id).onchange=clear);
+  el('xShow').onclick = ()=>{
+    const acc=el('xAcc').value, op=el('xOp').value, monthly=el('xPer').value==='m', year=el('xYear').value;
+    const allY = monthly && year==='all';
+    let keys, labels;
+    if(allY){
+      const ds = D.tx.map(t=>t.d.slice(0,7)).filter(Boolean).sort(), nw = new Date();
+      const cur = nw.getFullYear()+'-'+String(nw.getMonth()+1).padStart(2,'0');
+      const a = (ds.length && ds[0]<cur) ? ds[0] : cur, z = (ds.length && ds[ds.length-1]>cur) ? ds[ds.length-1] : cur;
+      keys = []; labels = [];
+      let yy = +a.slice(0,4), mm = +a.slice(5,7)-1;
+      while((yy+'-'+String(mm+1).padStart(2,'0')) <= z){ keys.push(yy+'-'+String(mm+1).padStart(2,'0')); labels.push(AR[mm]+' '+yy); mm++; if(mm>11){ mm=0; yy++; } }
+    }else{
+      keys = monthly ? AR.map((_,i)=>year+'-'+String(i+1).padStart(2,'0')) : years.slice().reverse();
+      labels = monthly ? AR : keys;
+    }
+    const rows = keys.map((key,i)=>{
+      const r = {l: labels[i], in:0, out:0};
+      D.tx.forEach(t=>{ if(t.d.startsWith(key) && (acc===''||t.ac===+acc) && (op===''||name(t)===op)) r[t.k]+=+t.a||0; });
+      return r;
+    });
+    const kinds = kind==='all'?['in','out']:[kind];
+    const max = Math.max(1, ...rows.flatMap(r=>kinds.map(k=>r[k])));
+    const total = k => rows.reduce((s,r)=>s+r[k],0);
+    const amt = (k,v)=>'<bdi dir="ltr">'+(v?(k==='in'?'+':'−'):'')+money(v)+'</bdi>';
+    const bar = (k,v)=>'<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:10px;border-radius:6px;background:var(--line)"><div style="height:100%;border-radius:6px;width:'+(v/max*100)+'%;background:'+(k==='in'?'#2FA84F':'#E5484D')+'"></div></div><b style="min-width:86px;font-size:12.5px;text-align:left">'+amt(k,v)+'</b></div>';
+    const net = total('in')-total('out');
+    el('xChart').innerHTML = '<div class="sy-group" style="padding:14px;margin-top:8px"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12.5px;margin-bottom:10px"><span>'+(monthly?'الشهر':'السنة')+'</span><span>المبلغ (د.م)</span></div>'
+      + rows.map(r=>'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:'+(allY?96:52)+'px;flex:none;font-size:12.5px;font-weight:700">'+r.l+'</span><div style="flex:1">'+kinds.map(k=>bar(k,r[k])).join('')+'</div></div>').join('')
+      + '<div style="border-top:1px solid var(--line);padding-top:10px;font-weight:800">'+kinds.map(k=>'<div>'+(k==='in'?'مجموع المداخيل: ':'مجموع المصاريف: ')+amt(k,total(k))+'</div>').join('')
+      + (kind==='all'?'<div>الصافي: <bdi dir="ltr">'+(net>0?'+':net<0?'−':'')+money(Math.abs(net))+'</bdi></div>':'')+'</div></div>';
   };
 }
 
@@ -1413,7 +1744,7 @@ const BGT_HTML = `<div class="app">
   <div class="top">
     
     
-    <div class="pt"><button id="pm" type="button" data-p="m"></button><button id="py" type="button" data-p="y"></button></div>
+    <div class="pt"><button id="pm" type="button" data-p="m"></button><button id="py" type="button" data-p="y"></button><button id="pa" type="button" data-p="a">الكل</button></div>
   </div>
 
   <!-- نظرة عامة -->
@@ -1541,7 +1872,8 @@ async function renderBudget(){
   sh.getElementById('root').classList.toggle('dark', document.body.classList.contains('dark-mode'));
 
 const AR=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
-const fmt=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ');
+const fmt=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2}).replace(/,/g,' ');
+const sgn=n=>(r2(n)>0?'+':r2(n)<0?'−':'')+fmt(Math.abs(n));
 const CATS={
  salary:{n:'الراتب',i:'💼',c:'#2FA84F',t:'in'},extra:{n:'دخل إضافي',i:'✨',c:'#2FA84F',t:'in'},
  home:{n:'السكن',i:'🏠',c:'#D6316C',t:'need',b:3000},food:{n:'التغذية',i:'🛒',c:'#E8833A',t:'need',b:2000},
@@ -1551,10 +1883,12 @@ const CATS={
  shop:{n:'التسوق',i:'🛍️',c:'#C2417C',t:'want',b:500},save:{n:'ادخار',i:'💰',c:'#2FA84F',t:'sav',b:1500}
 };
 const now=new Date();
-let st={y:now.getFullYear(),m:now.getMonth(),d:now.getDate(),period:'month',tab:'home',acc:0,flt:'all',kind:'out'};
+let st={y:now.getFullYear(),m:now.getMonth(),d:now.getDate(),period:'all',tab:'home',acc:0,flt:'all',kind:'out'};
 let D=null;
 try{const raw=await storageGet('budget:data',false); if(raw) D=JSON.parse(raw);}catch(e){}
+let seeded=false;
 if(!D){
+ seeded=true;
  const y=now.getFullYear(),m=now.getMonth(),d=(n)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(n).padStart(2,'0');
  D={acc:[
   {n:'الحساب الجاري',b:'التجاري وفا بنك',bal:9400,c:'linear-gradient(135deg,#D6316C,#7a1a3e)',tag:'جاري'},
@@ -1580,15 +1914,18 @@ D.customCats.forEach(c=>{if(c&&c.id&&c.n&&!CATS[c.id])CATS[c.id]={n:c.n,i:c.i||'
 Object.keys(D.catOv).forEach(k=>{if(CATS[k]){const o=D.catOv[k]||{};if(o.n)CATS[k].n=o.n;if(o.i)CATS[k].i=o.i;if(o.c)CATS[k].c=o.c;}});
 if(D.ceilings && typeof D.ceilings==='object'){Object.keys(D.ceilings).forEach(k=>{if(CATS[k]&&typeof D.ceilings[k]==='number'&&D.ceilings[k]>0)CATS[k].b=D.ceilings[k];});}
 const persist=()=>{try{storageSet('budget:data',JSON.stringify(D),false).catch(()=>{});}catch(e){}};
+if(seeded)persist();
 const $=id=>sh.getElementById(id);
 const escH=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ACC_TYPES={'جاري':{l:'حساب جاري',n:'الحساب الجاري',c:'linear-gradient(135deg,#D6316C,#7a1a3e)'},'ادخار':{l:'حساب ادخار',n:'حساب الادخار',c:'linear-gradient(135deg,#2FA84F,#17703a)'},'بطاقة':{l:'بطاقة بنكية',n:'بطاقة بنكية',c:'linear-gradient(135deg,#3B82C4,#1d4f85)'},'كاش':{l:'نقداً',n:'نقداً',c:'linear-gradient(135deg,#B8862E,#7a5818)'},'دين':{l:'قرض / دين',n:'قرض / دين',c:'linear-gradient(135deg,#555,#222)'}};
-const inMonth=t=>{const y=+t.d.slice(0,4),m=+t.d.slice(5,7)-1,d=+t.d.slice(8,10);return y===st.y&&(st.period==='year'||(m===st.m&&(st.period==='month'||d===st.d)));};
+/* عدد الأشهر التي تغطيها فترة «الكل» (من أقدم عملية إلى اليوم) لمقارنة الأسقف الشهرية بشكل صحيح */
+const allMul=()=>{if(st.period!=='all')return 1;const td=todayStr();let mn=td;D.tx.forEach(t=>{if(t.d&&t.d<mn)mn=t.d;});return Math.max(1,(+td.slice(0,4)-+mn.slice(0,4))*12+(+td.slice(5,7)-+mn.slice(5,7))+1);};
+const inMonth=t=>{if(st.period==='all')return t.d<=todayStr();const y=+t.d.slice(0,4),m=+t.d.slice(5,7)-1,d=+t.d.slice(8,10);return y===st.y&&(st.period==='year'||(m===st.m&&(st.period==='month'||d===st.d)));};
 const days=(y,m)=>new Date(y,m+1,0).getDate();
 
 const madV=a=>a.cur==='EUR'?a.bal*(+a.rate||0):a.bal;
 function calc(){
- const T=D.tx.filter(inMonth);
+ const T=D.tx.filter(inMonth),mul=allMul();
  const inc=T.filter(t=>t.k=='in').reduce((s,t)=>s+t.a,0);
  const by={};let need=0,want=0,sav=0,out=0;
  T.filter(t=>t.k=='out').forEach(t=>{by[t.cat]=(by[t.cat]||0)+t.a;out+=t.a;const ty=CATS[t.cat].t;if(ty=='need')need+=t.a;else if(ty=='want')want+=t.a;else sav+=t.a});
@@ -1598,11 +1935,11 @@ function calc(){
  const spent=out-sav,rem=inc-out;
  const fc=el?spent/el*dim+sav:0;
  const rate=inc?sav/inc:0;
- const over=Object.keys(CATS).filter(k=>CATS[k].b&&CATS[k].t!='sav'&&(by[k]||0)>CATS[k].b).length;
+ const over=Object.keys(CATS).filter(k=>CATS[k].b&&CATS[k].t!='sav'&&(by[k]||0)>CATS[k].b*mul).length;
  const liq=D.acc.filter(a=>madV(a)>0&&a.tag!='ادخار').reduce((s,a)=>s+madV(a),0)+D.acc.filter(a=>a.tag=='ادخار').reduce((s,a)=>s+madV(a),0);
- const months=spent?liq/spent:0;
+ const months=spent?liq/(spent/mul):0;
  let score=Math.min(35,rate/0.2*35)+Math.max(0,25-over*8)+Math.min(25,months/6*25)+(inc&&out<=inc?15:0);
- return{T,inc,by,need,want,sav,out,spent,rem,assets,debt,left,fc,rate,over,months,score:Math.round(Math.max(0,Math.min(100,score))),dim,isNow};
+ return{mul,T,inc,by,need,want,sav,out,spent,rem,assets,debt,left,fc,rate,over,months,score:Math.round(Math.max(0,Math.min(100,score))),dim,isNow};
 }
 
 function accBrand(a){
@@ -1630,10 +1967,10 @@ function txRow(t,showAcc){
 }
 
 function draw(){
-  $('pm').textContent=AR[st.m];$('py').textContent=st.y;$('pm').classList.toggle('on',st.period!=='year');$('py').classList.toggle('on',st.period==='year');
+  $('pm').textContent=AR[st.m];$('py').textContent=st.y;$('pm').classList.toggle('on',st.period==='month'||st.period==='day');$('py').classList.toggle('on',st.period==='year');$('pa').classList.toggle('on',st.period==='all');
  const r=calc();
- $('net').textContent=fmt(r.assets-r.debt);
- $('inc').textContent=fmt(r.inc);$('exp').textContent=fmt(r.out);$('rem').textContent=fmt(r.rem);
+ $('net').textContent=(r2(r.assets-r.debt)<0?'−':'')+fmt(Math.abs(r.assets-r.debt));
+ $('inc').textContent=sgn(r.inc);$('exp').textContent=sgn(-r.out);$('rem').textContent=sgn(r.rem);
 
  const sc=$('sc');sc.style.strokeDashoffset=201-201*r.score/100;
  const col=r.score>=70?'var(--green)':r.score>=45?'var(--gold)':'var(--red)';
@@ -1644,18 +1981,18 @@ function draw(){
  const base=r.inc||1,pn=r.need/base*100,pw=r.want/base*100,ps=r.sav/base*100;
  $('f1').style.width=Math.min(100,pn)+'%';$('f2').style.width=Math.min(100-pn,pw)+'%';$('f3').style.width=Math.min(100-pn-pw,ps)+'%';
  $('l1').textContent=Math.round(pn)+'٪';$('l2').textContent=Math.round(pw)+'٪';$('l3').textContent=Math.round(ps)+'٪';
- $('dly').textContent=r.isNow?fmt(Math.max(0,r.rem)/Math.max(1,r.left)):'—';
- $('fc').textContent=fmt(r.fc);
+ $('dly').textContent=(st.period!=='all'&&r.isNow)?fmt(Math.max(0,r.rem)/Math.max(1,r.left)):'—';
+ $('fc').textContent=st.period==='all'?'—':fmt(r.fc);
 
  const ins=[];
- if(r.rate>=.2)ins.push(['🌟','ممتاز! نسبة ادخارك تجاوزت 20٪ من الدخل هذا الشهر.']);
+ if(r.rate>=.2)ins.push(['🌟','ممتاز! نسبة ادخارك تجاوزت 20٪ من الدخل '+(st.period==='all'?'إلى حدود اليوم.':'هذا الشهر.')]);
  else ins.push(['💰',`ادخر ${fmt(Math.max(0,r.inc*.2-r.sav))} د.م إضافية لبلوغ هدف 20٪ من دخلك.`]);
- Object.keys(CATS).forEach(k=>{const c=CATS[k];if(c.b&&c.t!='sav'){const v=r.by[k]||0;if(v>c.b)ins.push(['⚠️',`تجاوزت سقف «${c.n}» بـ ${fmt(v-c.b)} د.م.`]);else if(v>c.b*.8)ins.push(['🔔',`اقتربت من سقف «${c.n}» (${Math.round(v/c.b*100)}٪).`])}});
+ Object.keys(CATS).forEach(k=>{const c=CATS[k];if(c.b&&c.t!='sav'){const v=r.by[k]||0,cb=c.b*r.mul;if(v>cb)ins.push(['⚠️',`تجاوزت سقف «${c.n}» بـ ${fmt(v-cb)} د.م.`]);else if(v>cb*.8)ins.push(['🔔',`اقتربت من سقف «${c.n}» (${Math.round(v/cb*100)}٪).`])}});
  if(r.debt)ins.push(['🏦',`ديونك ${fmt(r.debt)} د.م — تمثل ${Math.round(r.debt/(r.assets||1)*100)}٪ من أصولك.`]);
  $('ins').innerHTML=ins.slice(0,4).map(x=>`<div class="ins"><span>${x[0]}</span><div>${x[1]}</div></div>`).join('');
 
- $('env').innerHTML=Object.keys(CATS).filter(k=>CATS[k].b&&CATS[k].t!='sav').map(k=>{const c=CATS[k],v=r.by[k]||0,p=v/c.b,cl=p>1?'var(--red)':p>.8?'var(--gold)':c.c;
-  return `<div class="e" data-k="${k}"><div class="t"><span>${c.i} ${c.n}</span><span class="ep"><span>${Math.round(p*100)}٪</span><button type="button" class="e-edit" data-ceil="${k}" aria-label="تعديل السقف" title="تعديل السقف">✎</button></span></div><div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${cl}"></i></div><small>${fmt(v)} / ${fmt(c.b)}</small></div>`}).join('');
+ $('env').innerHTML=Object.keys(CATS).filter(k=>CATS[k].b&&CATS[k].t!='sav').map(k=>{const c=CATS[k],v=r.by[k]||0,p=v/(c.b*r.mul),cl=p>1?'var(--red)':p>.8?'var(--gold)':c.c;
+  return `<div class="e" data-k="${k}"><div class="t"><span>${c.i} ${c.n}</span><span class="ep"><span>${Math.round(p*100)}٪</span><button type="button" class="e-edit" data-ceil="${k}" aria-label="تعديل السقف" title="تعديل السقف">✎</button></span></div><div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${cl}"></i></div><small>${fmt(v)} / ${fmt(c.b*r.mul)}</small></div>`}).join('');
 
  // accounts
   if(st.acc>=D.acc.length)st.acc=Math.max(0,D.acc.length-1);
@@ -1672,7 +2009,7 @@ function draw(){
  const fl=[['all','الكل'],['in','المداخيل'],['out','المصاريف']];
  $('flt').innerHTML=fl.map(f=>`<button class="chip ${st.flt==f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('');
  const list=r.T.filter(t=>st.flt=='all'||t.k==st.flt).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
- $('txs').innerHTML=list.length?list.map(t=>txRow(t,true)).join(''):'<p class="ins">لا توجد عمليات في هذا الشهر. اضغط + لإضافة أول عملية.</p>';
+ $('txs').innerHTML=list.length?list.map(t=>txRow(t,true)).join(''):'<p class="ins">لا توجد عمليات '+(st.period==='all'?'بعد':'في هذا الشهر')+'. اضغط + لإضافة أول عملية.</p>';
 }
 
 function setTab(t,fromBack){
@@ -1720,7 +2057,7 @@ sh.getElementById('root').insertAdjacentHTML('beforeend','<div class="sheet-bg" 
 const STATS_PAL=['#D6316C','#E8833A','#F2B134','#E9D23B','#2FA84F','#14A38B','#3B82C4','#8B5CF6','#C2417C','#8F857B'];
 let stS={y:now.getFullYear(),m:now.getMonth(),p:'month',tab:'out',menu:false};
 const fmtA=n=>Number.isInteger(n)?fmt(n):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/,/g,' ');
-const inStats=t=>{const y=+t.d.slice(0,4),m=+t.d.slice(5,7)-1;return y===stS.y&&(stS.p==='year'||m===stS.m);};
+const inStats=t=>{if(stS.p==='all')return t.d<=todayStr();const y=+t.d.slice(0,4),m=+t.d.slice(5,7)-1;return y===stS.y&&(stS.p==='year'||m===stS.m);};
 const darkTxt=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>170;};
 function statsData(kind){
   const T=D.tx.filter(t=>t.k===kind&&inStats(t)), by={};
@@ -1755,13 +2092,13 @@ function statsPie(items){
 }
 function renderStats(){
   const inc=statsData('in'),out=statsData('out'),cur=stS.tab==='in'?inc:out;
-  const lab=stS.p==='year'?String(stS.y):AR[stS.m]+' '+stS.y;
+  const lab=stS.p==='all'?'الكل':stS.p==='year'?String(stS.y):AR[stS.m]+' '+stS.y, hid=stS.p==='all'?' style="visibility:hidden"':'';
   const chev=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
   const tab=(id,t,tot)=>'<button type="button" class="stw-tab'+(stS.tab===id?' on':'')+'" data-tab="'+id+'"><span>'+t+'</span> <b class="num">'+fmtA(tot)+' د.م</b></button>';
   $('statsWin').innerHTML=
-   '<div class="stw-top"><div class="stw-nav"><button type="button" class="arw" data-nav="-1" aria-label="السابق">'+chev('M9 6l6 6-6 6')+'</button><b>'+lab+'</b><button type="button" class="arw" data-nav="1" aria-label="التالي">'+chev('M15 6l-6 6 6 6')+'</button></div>'
-   +'<div class="stw-per"><button type="button" data-menu="1">'+(stS.p==='year'?'سنة':'شهر')+' '+chev('M6 9l6 6 6-6')+'</button>'
-   +(stS.menu?'<div class="stw-menu"><button type="button" data-p="month"'+(stS.p==='month'?' class="on"':'')+'>شهر</button><button type="button" data-p="year"'+(stS.p==='year'?' class="on"':'')+'>سنة</button></div>':'')+'</div>'
+   '<div class="stw-top"><div class="stw-nav"><button type="button" class="arw"'+hid+' data-nav="-1" aria-label="السابق">'+chev('M9 6l6 6-6 6')+'</button><b>'+lab+'</b><button type="button" class="arw"'+hid+' data-nav="1" aria-label="التالي">'+chev('M15 6l-6 6 6 6')+'</button></div>'
+   +'<div class="stw-per"><button type="button" data-menu="1">'+(stS.p==='year'?'سنة':stS.p==='all'?'الكل':'شهر')+' '+chev('M6 9l6 6 6-6')+'</button>'
+   +(stS.menu?'<div class="stw-menu"><button type="button" data-p="month"'+(stS.p==='month'?' class="on"':'')+'>شهر</button><button type="button" data-p="year"'+(stS.p==='year'?' class="on"':'')+'>سنة</button><button type="button" data-p="all"'+(stS.p==='all'?' class="on"':'')+'>الكل</button></div>':'')+'</div>'
    +'<button type="button" class="stw-x" data-close="1" aria-label="إغلاق">'+chev('M6 6l12 12M18 6L6 18')+'</button></div>'
    +'<div class="stw-tabs">'+tab('in','المداخيل',inc.total)+tab('out','المصاريف',out.total)+'</div>'
    +'<div class="stw-body">'+(cur.items.length
@@ -1771,16 +2108,17 @@ function renderStats(){
 $('statsWin').onclick=e=>{
   const b=e.target.closest('button'); if(!b){ if(stS.menu){stS.menu=false;renderStats();} return; }
   if(b.dataset.close){ $('statsBg').classList.remove('open'); return; }
-  if(b.dataset.nav){ const n=+b.dataset.nav; if(stS.p==='year') stS.y+=n; else{ stS.m+=n; if(stS.m<0){stS.m=11;stS.y--;} if(stS.m>11){stS.m=0;stS.y++;} } stS.menu=false; renderStats(); return; }
+  if(b.dataset.nav){ if(stS.p==='all') return; const n=+b.dataset.nav; if(stS.p==='year') stS.y+=n; else{ stS.m+=n; if(stS.m<0){stS.m=11;stS.y--;} if(stS.m>11){stS.m=0;stS.y++;} } stS.menu=false; renderStats(); return; }
   if(b.dataset.menu){ stS.menu=!stS.menu; renderStats(); return; }
   if(b.dataset.p){ stS.p=b.dataset.p; stS.menu=false; renderStats(); return; }
   if(b.dataset.tab){ stS.tab=b.dataset.tab; stS.menu=false; renderStats(); }
 };
-function openStats(){ stS={y:st.y,m:st.m,p:st.period==='year'?'year':'month',tab:'out',menu:false}; renderStats(); $('statsBg').classList.add('open'); const b=$('statsWin').querySelector('.stw-body'); if(b) b.scrollTop=0; }
+function openStats(){ stS={y:st.y,m:st.m,p:st.period==='all'?'all':st.period==='year'?'year':'month',tab:'out',menu:false}; renderStats(); $('statsBg').classList.add('open'); const b=$('statsWin').querySelector('.stw-body'); if(b) b.scrollTop=0; }
 {const sc=sh.querySelector('.score'); if(sc){ sc.style.cursor='pointer'; sc.setAttribute('role','button'); sc.setAttribute('aria-label','عرض إحصائيات الفئات'); sc.onclick=openStats; }}
 bindWheelPress(sh,$('pm'),()=>({items:AR,index:st.m,onPick:i=>{st.m=i;st.period='month';draw();}}),()=>{st.period='month';draw();});
 bindWheelPress(sh,$('py'),()=>{const ys=wheelYearList(st.y);return {items:ys,index:ys.indexOf(st.y),onPick:i=>{st.y=ys[i];if(st.period==='day')st.period='month';draw();}};},()=>{st.period='year';draw();});
 $('accs').onclick=e=>{const ed=e.target.closest('[data-edit]');if(ed){const ei=+ed.dataset.edit;if(D.acc[ei]&&D.acc[ei].kind)openAcc2(ei);else openAccSheet(ei);return}const a=e.target.closest('.acc');if(a){st.acc=+a.dataset.i;draw()}};
+$('pa').onclick=()=>{st.period='all';draw();};
 $('flt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){st.flt=b.dataset.f;draw()}};
 
 let accEdit=-1,accArm=false;
@@ -1960,8 +2298,8 @@ $('sv').onclick=()=>{
  const ac=+$('ac').value;
  if(!$('opt').value){showToast('أضف نوع عملية أولاً من الإعدادات ← الفئات');return}
  const [cat,ot]=$('opt').value.split('|');
- D.tx.push({id:Date.now(),d:txDateStr(),k:st.kind,cat,a,ac,nt:'',ot:ot||''});
- D.acc[ac].bal+=st.kind=='in'?a:-a;
+ const nt={id:Date.now(),d:txDateStr(),k:st.kind,cat,a,ac,nt:'',ot:ot||''};
+ D.tx.push(nt);applyTxBal(D,nt,1);
  persist();$('bg').classList.remove('open');draw();
 };
 
@@ -2009,9 +2347,9 @@ $('txSave').onclick=()=>{
  if(!$('txOpt').value){showToast('اختر نوع العملية');return}
  const ac=+$('txAc').value,p=$('txOpt').value.split('|');
  /* إلغاء أثر العملية القديمة على رصيد حسابها ثم تطبيق الجديدة */
- if(D.acc[t.ac])D.acc[t.ac].bal+=t.k=='in'?-t.a:t.a;
- if(D.acc[ac])D.acc[ac].bal+=txKind=='in'?a:-a;
- t.k=txKind;t.cat=p[0];t.ot=p[1]||'';t.a=a;t.ac=ac;t.d=d;t.nt=$('txNote').value.trim();
+ applyTxBal(D,t,-1);
+ t.k=txKind;t.cat=p[0];t.ot=p[1]||'';t.a=a;t.ac=ac;
+ applyTxBal(D,t,1);t.d=d;t.nt=$('txNote').value.trim();
  persist();$('txBg').classList.remove('open');draw();showToast('تم تعديل العملية');
 };
 $('txDel').onclick=()=>{
@@ -2021,7 +2359,7 @@ $('txDel').onclick=()=>{
   $('txDelMsg').textContent='سيتم حذف هذه العملية نهائياً وإرجاع أثرها على رصيد الحساب. اضغط مرة أخرى للتأكيد.';
   $('txDelMsg').style.display='block';return;
  }
- if(D.acc[t.ac])D.acc[t.ac].bal+=t.k=='in'?-t.a:t.a;
+ applyTxBal(D,t,-1);
  D.tx=D.tx.filter(x=>x.id!==t.id);
  persist();$('txBg').classList.remove('open');draw();showToast('تم حذف العملية');
 };
@@ -2343,5 +2681,6 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
   window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 </script>
-</body>
-</html>
+
+
+</body></html>
