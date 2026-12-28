@@ -44,6 +44,7 @@
 })();
 </script>
 <style>
+input[type="number"],input[inputmode="decimal"],input.amt{text-align:right!important}
 :root{--cream:#F7F1E7;--cream-2:#FFFDF9;--ink:#2B2118;--muted:#9C9188;--gold:#B8862E;--rose:#D6316C;--rose-dark:#B02458;--green:#2FA84F;--red:#E5484D;--line:#EDE3D3;--card:#FFFDF9;--radius:18px;
  --dark-bg:#151515;--dark-card:#202020;--dark-card-2:#252525;--dark-text:#F3F3F3;--dark-muted:#B7B7B7;--dark-line:#3A3A3A}
 bdi,.num,input[type="number"],input[inputmode="decimal"],input[inputmode="numeric"]{direction:ltr;unicode-bidi:isolate}
@@ -367,7 +368,7 @@ body.dark-mode .sy-msg{color:#FF6FA3}
 (function(){
   const pattern=/[+\-−±]?\s*[0-9٠-٩۰-۹]+(?:[\s.,٬٫:/\-–][0-9٠-٩۰-۹]+)*(?:\s*[%٪])?/g;
   const SKIP_TAGS='svg,bdi,[dir="ltr"],script,style,title,textarea,input,select,option,code,pre';
-  const SHADOW_CSS='bdi,.num,input[type="number"],input[inputmode="decimal"],input[inputmode="numeric"]{direction:ltr;unicode-bidi:isolate;}';
+  const SHADOW_CSS='bdi,.num,input[type="number"],input[inputmode="decimal"],input[inputmode="numeric"]{direction:ltr;unicode-bidi:isolate;}input[type="number"],input[inputmode="decimal"],input.amt{text-align:right!important}';
 
   function process(root){
     if(!root) return;
@@ -1053,9 +1054,11 @@ const xlsNorm = s => String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase
 const xlsP2 = n => String(n).padStart(2,'0');
 const r2 = n => Math.round((+n||0)*100)/100;
 /* أثر العملية على رصيد حسابها: الدخل + والمصروف − (مع تحويل الدرهم إلى الأورو). t.v = المبلغ المطبق فعلاً */
+const BAL_FROM='2026-12-31';
 function applyTxBal(D,t,dir){
   const ac = D.acc[t.ac]; if(!ac) return;
   if(dir>0) t.v = (ac.cur==='EUR' && +ac.rate>0) ? r2(t.a/ac.rate) : r2(t.a);
+  if(t.d < BAL_FROM) return;
   ac.bal = r2((+ac.bal||0) + dir*(t.k==='in'?1:-1)*(t.v!=null?t.v:t.a));
 }
 const xlsAccLabel = a => a.kind ? a.n : a.n+' — '+a.b;
@@ -1558,6 +1561,10 @@ bdi,.num,.amt{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .root.dark .hrow>div{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
 .root.dark .hero .big i{color:#FF6FA3}
 .hrow b{display:block;font-size:16px}
+.hrow>div:first-child small,.hrow>div:first-child b{color:#15803D}
+.hrow>div:last-child small,.hrow>div:last-child b{color:#C62828}
+.root.dark .hrow>div:first-child small,.root.dark .hrow>div:first-child b{color:#5FE08A}
+.root.dark .hrow>div:last-child small,.root.dark .hrow>div:last-child b{color:#FF7B72}
 .score{display:flex;align-items:center;gap:14px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
 .ring{position:relative;width:78px;height:78px;flex:none}
 .ring svg{transform:rotate(-90deg)}
@@ -1734,6 +1741,10 @@ bdi,.num,.amt{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .stw-list{margin-top:12px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stw-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .stw-row:last-child{border-bottom:0}
+.stw-op{width:100%;border-width:0 0 1px;background:none;color:var(--ink);font-family:inherit;text-align:start;cursor:pointer}
+.stw-op.on{background:var(--cream-2);box-shadow:inset -4px 0 0 var(--sel,#2196F3)}
+.stw-op .stw-n{flex:1;white-space:normal;overflow:visible;text-align:right}
+.stw-op small{display:block;line-height:1.7;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--muted)}
 .stw-pct{flex:none;min-width:54px;text-align:center;padding:7px 0;border-radius:8px;font:800 15px 'Cairo','Tajawal',sans-serif}
 .stw-ic{font-size:22px;line-height:1}
 .stw-n{font-size:16.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1755,7 +1766,6 @@ const BGT_HTML = `<div class="app">
       <div class="hrow">
         <div><small>المداخيل</small><b class="num" id="inc">0</b></div>
         <div><small>المصاريف</small><b class="num" id="exp">0</b></div>
-        <div><small>المتبقي</small><b class="num" id="rem">0</b></div>
       </div>
     </div>
 
@@ -1764,16 +1774,6 @@ const BGT_HTML = `<div class="app">
     <div class="score">
       <div class="ring"><svg width="78" height="78" viewBox="0 0 78 78"><circle cx="39" cy="39" r="32" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="sc" cx="39" cy="39" r="32" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" style="transition:stroke-dashoffset .8s"/></svg><b id="scn">0</b></div>
       <div><h3 id="sct">الوضعية المالية</h3><p id="scd"></p></div>
-    </div>
-
-    <div class="card">
-      <h2>أين يذهب دخلك؟ <em>قاعدة 50 / 30 / 20</em></h2>
-      <div class="flow"><i id="f1" style="background:var(--rose)"></i><i id="f2" style="background:var(--gold)"></i><i id="f3" style="background:var(--green)"></i></div>
-      <div class="legend"><span><span class="dot" style="background:var(--rose)"></span>أساسيات <b id="l1"></b></span><span><span class="dot" style="background:var(--gold)"></span>كماليات <b id="l2"></b></span><span><span class="dot" style="background:var(--green)"></span>ادخار <b id="l3"></b></span></div>
-      <div class="daily">
-        <div><span>يمكنك صرف يومياً</span><b class="num" id="dly">0</b></div>
-        <div><span>توقع نهاية الشهر</span><b class="num" id="fc">0</b></div>
-      </div>
     </div>
 
     <div class="card"><h2>تنبيهات ذكية</h2><div id="ins"></div></div>
@@ -1813,7 +1813,7 @@ const BGT_HTML = `<div class="app">
   <div class="tg"><button data-t="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>العمليات</button><button id="bAppSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>الإعدادات</button></div>
 </nav>
 
-<div class="sheet-bg" id="dateBg"><div class="sheet"><h3>اختيار التاريخ</h3><label>طريقة العرض</label><select id="dateMode"><option value="day">اليوم</option><option value="month" selected>الشهر</option><option value="year">السنة</option></select><div id="dateFields"></div><button class="go" id="applyDate">عرض</button></div></div><div class="sheet-bg" id="ceilBg"><div class="sheet"><h3>الأظرفة</h3><label>اختر الظرف</label><select id="ceilCat"></select><label>السقف الشهري (د.م)</label><input class="f" id="ceilVal" type="number" inputmode="decimal" placeholder="0"><button class="go" id="saveCeil">حفظ السقف</button></div></div><div class="sheet-bg" id="accBg"><div class="sheet"><h3 id="accTitle">إضافة حساب</h3><label>اسم البنك</label><input class="f" id="accBank" placeholder="مثال: التجاري وفا بنك" maxlength="40"><label>نوع الحساب</label><select id="accType"></select><label id="accBalL">الرصيد (د.م)</label><input class="f" id="accBal" type="number" inputmode="decimal" placeholder="0"><label class="ck def-ck"><input type="checkbox" id="accDef">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="accSave">حفظ الحساب</button><button class="go del" id="accDel" style="display:none">حذف الحساب</button><p id="accDelMsg"></p></div></div><div class="sheet-bg" id="acc2Bg"><div class="sheet"><h3 id="acc2Title">إضافة حساب</h3><label>نوع الحساب</label><select id="acc2Kind"><option value="bank">بنكي</option><option value="cash">نقدي</option></select><div id="acc2BankW"><label>اسم البنك</label><input class="f" id="acc2Bank" placeholder="مثال: التجاري وفا بنك" maxlength="40"></div><div id="acc2CurW" style="display:none"><label>العملة</label><select id="acc2Cur"><option value="MAD">بالدرهم</option><option value="EUR">بالأورو</option></select></div><div id="acc2RateW" style="display:none"><label>سعر الصرف (1 € = ؟ د.م)</label><input class="f" id="acc2Rate" type="number" inputmode="decimal" placeholder="مثال: 10.8"></div><label id="acc2BalL">الرصيد (د.م)</label><input class="f" id="acc2Bal" type="number" inputmode="decimal" placeholder="0"><label class="ck def-ck"><input type="checkbox" id="acc2Def">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="acc2Save">حفظ الحساب</button><button class="go del" id="acc2Del" style="display:none">حذف الحساب</button><p id="acc2DelMsg"></p></div></div><div class="sheet-bg" id="fillBg"><div class="sheet"><h3>الفئات</h3>
+<div class="sheet-bg" id="dateBg"><div class="sheet"><h3>اختيار التاريخ</h3><label>طريقة العرض</label><select id="dateMode"><option value="day">اليوم</option><option value="month" selected>الشهر</option><option value="year">السنة</option></select><div id="dateFields"></div><button class="go" id="applyDate">عرض</button></div></div><div class="sheet-bg" id="ceilBg"><div class="sheet"><h3>الأظرفة</h3><label>اختر الظرف</label><select id="ceilCat"></select><label>السقف الشهري (د.م)</label><input class="f" id="ceilVal" type="number" inputmode="decimal" placeholder="0"><button class="go" id="saveCeil">حفظ السقف</button></div></div><div class="sheet-bg" id="accBg"><div class="sheet"><h3 id="accTitle">إضافة حساب</h3><label>اسم البنك</label><input class="f" id="accBank" placeholder="مثال: التجاري وفا بنك" maxlength="40"><label>نوع الحساب</label><select id="accType"></select><label id="accBalL">الرصيد (د.م)</label><input class="f" id="accBal" type="number" inputmode="decimal" placeholder="0"><label class="ck def-ck"><input type="checkbox" id="accDef">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="accSave">حفظ الحساب</button><button class="go del" id="accDel" style="display:none">حذف الحساب</button><p id="accDelMsg"></p></div></div><div class="sheet-bg" id="acc2Bg"><div class="sheet"><h3 id="acc2Title">إضافة حساب</h3><label>نوع الحساب</label><select id="acc2Kind"><option value="bank">بنكي</option><option value="cash">نقدي</option><option value="digital">رقمي</option></select><div id="acc2BankW"><label>اسم البنك</label><input class="f" id="acc2Bank" placeholder="مثال: التجاري وفا بنك" maxlength="40"></div><div id="acc2CurW" style="display:none"><label>العملة</label><select id="acc2Cur"><option value="MAD">بالدرهم</option><option value="EUR">بالأورو</option></select></div><div id="acc2RateW" style="display:none"><label>سعر الصرف (1 € = ؟ د.م)</label><input class="f" id="acc2Rate" type="number" inputmode="decimal" placeholder="مثال: 10.8"></div><label id="acc2BalL">الرصيد (د.م)</label><input class="f" id="acc2Bal" type="number" inputmode="decimal" placeholder="0"><label class="ck def-ck"><input type="checkbox" id="acc2Def">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="acc2Save">حفظ الحساب</button><button class="go del" id="acc2Del" style="display:none">حذف الحساب</button><p id="acc2DelMsg"></p></div></div><div class="sheet-bg" id="fillBg"><div class="sheet"><h3>الفئات</h3>
   <label>الفئة</label>
   <div class="cat-bar"><select id="fillCat"></select><button type="button" class="mini" id="catNew" title="إضافة فئة" aria-label="إضافة فئة">＋</button><button type="button" class="mini" id="catEdit" title="تعديل الفئة" aria-label="تعديل الفئة">✎</button></div>
   <label>نوع العملية</label><input class="f" id="fillName" maxlength="40" placeholder="مثال: فاتورة الكهرباء">
@@ -1831,11 +1831,17 @@ const BGT_HTML = `<div class="app">
 </div></div><div class="sheet-bg" id="catBg"><div class="sheet">
   <h3 id="catTitle">إضافة فئة</h3>
   <label>اسم الفئة</label><input class="f" id="catName" maxlength="30" placeholder="مثال: الرياضة">
-  <label>الأيقونة (إيموجي)</label><input class="f" id="catIcon" maxlength="8" placeholder="🏷️">
+  <div id="catStyleBox"><label>الأيقونة (إيموجي)</label><input class="f" id="catIcon" maxlength="8" placeholder="🏷️">
   <label>اللون</label><div class="sw-row" id="catColors"></div>
   <div id="catTypeBox"><label>نوع الفئة</label><select id="catType"><option value="need">مصروف — أساسيات</option><option value="want">مصروف — كماليات</option><option value="sav">مصروف — ادخار</option><option value="in">دخل</option></select></div>
-  <p class="op-note" id="catTypeNote" style="display:none"></p>
+  </div>
   <div id="catCeilBox"><label>السقف الشهري (د.م) — اختياري</label><input class="f" id="catCeil" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+  <div id="catOps" style="display:none"><label>أنواع العمليات المرتبطة بالظرف</label><div id="catOpList"></div>
+  <label for="catOpName">نوع العملية</label>
+  <input class="f" id="catOpName" maxlength="40" placeholder="مثال: فاتورة الكهرباء">
+  <label for="catOpAmt">المبلغ الافتراضي (د.م) — اختياري</label>
+  <input class="f" id="catOpAmt" type="number" inputmode="decimal" min="0" placeholder="0">
+  <button type="button" class="go sec" id="catOpAdd" style="margin-top:12px">＋ إضافة نوع العملية</button></div>
   <button class="go" id="catSave">حفظ</button>
   <button class="go sec" id="catClose">إلغاء</button>
 </div></div><div class="sheet-bg" id="bg"><div class="sheet">
@@ -1864,7 +1870,7 @@ async function renderBudget(){
   <div class="screen" style="padding:0 0 0;"><div id="budgetHost"></div></div>`;
   const host = document.getElementById('budgetHost');
   const sh = host.attachShadow({mode:'open'});
-  sh.innerHTML = '<style>'+BGT_CSS+'</style><div class="root" id="root">'+BGT_HTML+'</div>';
+  sh.innerHTML = '<style>input[type="number"],input[inputmode="decimal"],input.amt{text-align:right!important}'+BGT_CSS+'</style><div class="root" id="root">'+BGT_HTML+'</div>';
   if(window.__fixNumericBidi) window.__fixNumericBidi(sh);
   const phoneEl = document.getElementById('phone');
   const myState = state;
@@ -1883,7 +1889,7 @@ const CATS={
  shop:{n:'التسوق',i:'🛍️',c:'#C2417C',t:'want',b:500},save:{n:'ادخار',i:'💰',c:'#2FA84F',t:'sav',b:1500}
 };
 const now=new Date();
-let st={y:now.getFullYear(),m:now.getMonth(),d:now.getDate(),period:'all',tab:'home',acc:0,flt:'all',kind:'out'};
+let st={y:now.getFullYear(),m:now.getMonth(),d:now.getDate(),period:'month',tab:'home',acc:0,flt:'all',kind:'out'};
 let D=null;
 try{const raw=await storageGet('budget:data',false); if(raw) D=JSON.parse(raw);}catch(e){}
 let seeded=false;
@@ -1911,13 +1917,17 @@ if(!Array.isArray(D.opTypes))D.opTypes=[];
 if(!Array.isArray(D.customCats))D.customCats=[];
 if(!D.catOv||typeof D.catOv!=='object')D.catOv={};
 D.customCats.forEach(c=>{if(c&&c.id&&c.n&&!CATS[c.id])CATS[c.id]={n:c.n,i:c.i||'🏷️',c:c.c||'#D6316C',t:c.t||'need'};});
-Object.keys(D.catOv).forEach(k=>{if(CATS[k]){const o=D.catOv[k]||{};if(o.n)CATS[k].n=o.n;if(o.i)CATS[k].i=o.i;if(o.c)CATS[k].c=o.c;}});
+Object.keys(D.catOv).forEach(k=>{if(CATS[k]){const o=D.catOv[k]||{};if(o.n)CATS[k].n=o.n;if(o.i)CATS[k].i=o.i;if(o.c)CATS[k].c=o.c;if(o.t)CATS[k].t=o.t;}});
 if(D.ceilings && typeof D.ceilings==='object'){Object.keys(D.ceilings).forEach(k=>{if(CATS[k]&&typeof D.ceilings[k]==='number'&&D.ceilings[k]>0)CATS[k].b=D.ceilings[k];});}
 const persist=()=>{try{storageSet('budget:data',JSON.stringify(D),false).catch(()=>{});}catch(e){}};
-if(seeded)persist();
+/* مرة واحدة: سحب أثر العمليات السابقة لتاريخ البداية من أرصدة الحسابات */
+const needCut=!seeded&&D.balFrom!==BAL_FROM;
+if(needCut)D.tx.forEach(t=>{const ac=D.acc[t.ac];if(ac&&t.d<BAL_FROM)ac.bal=r2((+ac.bal||0)-(t.k==='in'?1:-1)*(t.v!=null?t.v:t.a));});
+D.balFrom=BAL_FROM;
+if(seeded||needCut)persist();
 const $=id=>sh.getElementById(id);
 const escH=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ACC_TYPES={'جاري':{l:'حساب جاري',n:'الحساب الجاري',c:'linear-gradient(135deg,#D6316C,#7a1a3e)'},'ادخار':{l:'حساب ادخار',n:'حساب الادخار',c:'linear-gradient(135deg,#2FA84F,#17703a)'},'بطاقة':{l:'بطاقة بنكية',n:'بطاقة بنكية',c:'linear-gradient(135deg,#3B82C4,#1d4f85)'},'كاش':{l:'نقداً',n:'نقداً',c:'linear-gradient(135deg,#B8862E,#7a5818)'},'دين':{l:'قرض / دين',n:'قرض / دين',c:'linear-gradient(135deg,#555,#222)'}};
+const ACC_TYPES={'جاري':{l:'حساب جاري',n:'الحساب الجاري',c:'linear-gradient(135deg,#D6316C,#7a1a3e)'},'ادخار':{l:'حساب ادخار',n:'حساب الادخار',c:'linear-gradient(135deg,#2FA84F,#17703a)'},'بطاقة':{l:'بطاقة بنكية',n:'بطاقة بنكية',c:'linear-gradient(135deg,#3B82C4,#1d4f85)'},'كاش':{l:'نقداً',n:'نقداً',c:'linear-gradient(135deg,#B8862E,#7a5818)'},'رقمي':{l:'رقمي',n:'حساب رقمي',c:'linear-gradient(135deg,#7B5EC2,#3f2d73)'},'دين':{l:'قرض / دين',n:'قرض / دين',c:'linear-gradient(135deg,#555,#222)'}};
 /* عدد الأشهر التي تغطيها فترة «الكل» (من أقدم عملية إلى اليوم) لمقارنة الأسقف الشهرية بشكل صحيح */
 const allMul=()=>{if(st.period!=='all')return 1;const td=todayStr();let mn=td;D.tx.forEach(t=>{if(t.d&&t.d<mn)mn=t.d;});return Math.max(1,(+td.slice(0,4)-+mn.slice(0,4))*12+(+td.slice(5,7)-+mn.slice(5,7))+1);};
 const inMonth=t=>{if(st.period==='all')return t.d<=todayStr();const y=+t.d.slice(0,4),m=+t.d.slice(5,7)-1,d=+t.d.slice(8,10);return y===st.y&&(st.period==='year'||(m===st.m&&(st.period==='month'||d===st.d)));};
@@ -1970,7 +1980,7 @@ function draw(){
   $('pm').textContent=AR[st.m];$('py').textContent=st.y;$('pm').classList.toggle('on',st.period==='month'||st.period==='day');$('py').classList.toggle('on',st.period==='year');$('pa').classList.toggle('on',st.period==='all');
  const r=calc();
  $('net').textContent=(r2(r.assets-r.debt)<0?'−':'')+fmt(Math.abs(r.assets-r.debt));
- $('inc').textContent=sgn(r.inc);$('exp').textContent=sgn(-r.out);$('rem').textContent=sgn(r.rem);
+ $('inc').textContent=sgn(r.inc);$('exp').textContent=sgn(-r.out);
 
  const sc=$('sc');sc.style.strokeDashoffset=201-201*r.score/100;
  const col=r.score>=70?'var(--green)':r.score>=45?'var(--gold)':'var(--red)';
@@ -1979,10 +1989,6 @@ function draw(){
  $('scd').textContent=`نسبة الادخار ${Math.round(r.rate*100)}٪ · احتياطي يغطي ${r.months.toFixed(1)} أشهر من المصاريف`;
 
  const base=r.inc||1,pn=r.need/base*100,pw=r.want/base*100,ps=r.sav/base*100;
- $('f1').style.width=Math.min(100,pn)+'%';$('f2').style.width=Math.min(100-pn,pw)+'%';$('f3').style.width=Math.min(100-pn-pw,ps)+'%';
- $('l1').textContent=Math.round(pn)+'٪';$('l2').textContent=Math.round(pw)+'٪';$('l3').textContent=Math.round(ps)+'٪';
- $('dly').textContent=(st.period!=='all'&&r.isNow)?fmt(Math.max(0,r.rem)/Math.max(1,r.left)):'—';
- $('fc').textContent=st.period==='all'?'—':fmt(r.fc);
 
  const ins=[];
  if(r.rate>=.2)ins.push(['🌟','ممتاز! نسبة ادخارك تجاوزت 20٪ من الدخل '+(st.period==='all'?'إلى حدود اليوم.':'هذا الشهر.')]);
@@ -1992,7 +1998,7 @@ function draw(){
  $('ins').innerHTML=ins.slice(0,4).map(x=>`<div class="ins"><span>${x[0]}</span><div>${x[1]}</div></div>`).join('');
 
  $('env').innerHTML=Object.keys(CATS).filter(k=>CATS[k].b&&CATS[k].t!='sav').map(k=>{const c=CATS[k],v=r.by[k]||0,p=v/(c.b*r.mul),cl=p>1?'var(--red)':p>.8?'var(--gold)':c.c;
-  return `<div class="e" data-k="${k}"><div class="t"><span>${c.i} ${c.n}</span><span class="ep"><span>${Math.round(p*100)}٪</span><button type="button" class="e-edit" data-ceil="${k}" aria-label="تعديل السقف" title="تعديل السقف">✎</button></span></div><div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${cl}"></i></div><small>${fmt(v)} / ${fmt(c.b*r.mul)}</small></div>`}).join('');
+  return `<div class="e" data-k="${k}"><div class="t"><span>${c.i} ${c.n}</span><span class="ep"><span>${Math.round(p*100)}٪</span><button type="button" class="e-edit" data-ceil="${k}" aria-label="تعديل الظرف" title="تعديل الظرف">✎</button></span></div><div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${cl}"></i></div><small>${fmt(v)} / ${fmt(c.b*r.mul)}</small></div>`}).join('');
 
  // accounts
   if(st.acc>=D.acc.length)st.acc=Math.max(0,D.acc.length-1);
@@ -2042,7 +2048,7 @@ function openCeilSheet(pre){
 }
 $('ceilCat').onchange=()=>{const k=$('ceilCat').value; if(k&&CATS[k]) $('ceilVal').value=CATS[k].b||'';};
 $('openCeil').onclick=()=>openCeilSheet();
-$('env').onclick=e=>{const b=e.target.closest('.e-edit');if(b&&b.dataset.ceil)openCeilSheet(b.dataset.ceil);};
+$('env').onclick=e=>{const b=e.target.closest('.e-edit');if(b&&b.dataset.ceil)openCatSheet(b.dataset.ceil);};
 $('saveCeil').onclick=()=>{
   const k=$('ceilCat').value; const v=parseFloat($('ceilVal').value);
   if(!k||!(v>0)){ $('ceilVal').focus(); showToast('أدخل سقفاً صالحاً أكبر من صفر'); return; }
@@ -2055,7 +2061,7 @@ $('ceilBg').onclick=e=>{ if(e.target.id==='ceilBg') $('ceilBg').classList.remove
 /* ===== نافذة إحصائيات الفئات (مبيان قطاعي) تُفتح بالضغط على دائرة الوضعية المالية ===== */
 sh.getElementById('root').insertAdjacentHTML('beforeend','<div class="sheet-bg" id="statsBg"><div class="stw" id="statsWin"></div></div>');
 const STATS_PAL=['#D6316C','#E8833A','#F2B134','#E9D23B','#2FA84F','#14A38B','#3B82C4','#8B5CF6','#C2417C','#8F857B'];
-let stS={y:now.getFullYear(),m:now.getMonth(),p:'month',tab:'out',menu:false};
+let stS={y:now.getFullYear(),m:now.getMonth(),p:'all',tab:'in',menu:false,op:''};
 const fmtA=n=>Number.isInteger(n)?fmt(n):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/,/g,' ');
 const inStats=t=>{if(stS.p==='all')return t.d<=todayStr();const y=+t.d.slice(0,4),m=+t.d.slice(5,7)-1;return y===stS.y&&(stS.p==='year'||m===stS.m);};
 const darkTxt=c=>{const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>170;};
@@ -2090,19 +2096,76 @@ function statsPie(items){
   });
   return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;direction:ltr;overflow:visible;font-family:Tajawal,Cairo,sans-serif" role="img" aria-label="مبيان قطاعي">'+paths+out+'</svg>';
 }
+const opKey=v=>String(v||'').trim().toLowerCase();
+function statsTrend(kind){
+  const isAll=stS.p==='all',y=stS.y,td=todayStr(),cy=now.getFullYear();
+  const net=kind==='net',col=net?'#2196F3':kind==='in'?'#2FA84F':'#E0443A',val=t=>(net&&t.k==='out'?-1:1)*(+t.a||0);
+  const mine=t=>net?(t.k==='in'||t.k==='out'):t.k===kind&&(!stS.op||opKey(t.ot)===stS.op);
+  const T=D.tx.filter(t=>mine(t)&&inStats(t)),by={};
+  T.forEach(t=>{const k=t.d.slice(0,isAll?4:7);by[k]=(by[k]||0)+val(t);});
+  const used=Object.keys(by).sort(),ym=(yy,mm)=>yy+'-'+pad2(mm+1),K=[];
+  if(isAll){const first=D.tx.filter(t=>(net||t.k===kind)&&t.d<=td).reduce((a,t)=>t.d<a?t.d:a,td);for(let yy=+first.slice(0,4);yy<=+td.slice(0,4);yy++)K.push(String(yy));}
+  else{const last=y<cy?11:Math.max(y===cy?now.getMonth():0,used.length?+used[used.length-1].slice(5,7)-1:0);for(let m=0;m<=last;m++)K.push(ym(y,m));}
+  const V=K.map(k=>by[k]||0),total=V.reduce((x,v)=>x+v,0),n=isAll?K.length:12;
+  let ch=null;
+  if(!isAll){const lim=(y-1)+(y===cy?td.slice(4):'-12-31');const prev=D.tx.filter(t=>mine(t)&&t.d>=(y-1)+'-01-01'&&t.d<=lim).reduce((s,t)=>s+val(t),0);if(prev)ch=Math.round((total-prev)/Math.abs(prev)*100);}
+  const good=ch!==null&&(kind==='out'?ch<=0:ch>=0);
+  const nice=m=>{if(m<=0)return 0;const step=Math.pow(10,Math.floor(Math.log10(m))),f=m/step<2?2:1;return Math.ceil(m/step*f)/f*step;};
+  const mn=Math.min(...V,0),mx=Math.max(...V,0),gs=mn<0?nice((mx-mn)/4):(nice(mx)||100)/4;
+  const lo=mn<0?Math.floor(mn/gs)*gs:0,top=mn<0?Math.ceil(mx/gs)*gs:gs*4,lines=Math.round((top-lo)/gs);
+  const X=i=>n>1?(isAll?64+i/(n-1)*278:50+i/(n-1)*306):(isAll?203:50), Yp=v=>190-(v-lo)/(top-lo)*170, Y0=Yp(0);
+  const pts=V.map((v,i)=>X(i).toFixed(1)+' '+Yp(v).toFixed(1));
+  if(pts.length===1&&!isAll)pts.push((X(0)+6)+' '+Yp(V[0]).toFixed(1));
+  const endX=pts[pts.length-1].split(' ')[0];
+  let g='';
+  for(let i=0;i<=lines;i++){const v=lo+gs*i,yy=Yp(v);g+='<line x1="50" x2="356" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="5 5"/><text x="6" y="'+(yy+4)+'" text-anchor="start" font-size="11" fill="currentColor" opacity=".65">'+(Math.abs(v)>=1000?+(v/1000).toFixed(2)+'k':Math.round(v))+'</text>';}
+  let ticks=[0,3,6,9,11];
+  if(isAll){const every=Math.ceil(n/7);ticks=K.map((k,i)=>i).filter(i=>(n-1-i)%every===0);}
+  ticks.forEach(i=>{const lbl=isAll?K[i]:AR[i];g+='<text x="'+Math.max(56,Math.min(346,X(i)))+'" y="210" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">'+lbl+'</text>';});
+  const sel=stS.op?statsOps(kind).find(o=>o.key===stS.op):null;
+  const name=net?'الرصيد الصافي':sel?escH(sel.n):kind==='in'?'المداخيل':'المصاريف';
+  return '<div style="border:1px solid rgba(128,128,128,.25);border-radius:16px;margin:10px 12px;padding:14px">'
+   +'<b style="font-size:18px">تطور '+name+'</b><div style="opacity:.65;font-size:13px">'+(net?'المداخيل ناقص المصاريف':sel?'نوع العملية':kind==='in'?'هل أكسب أكثر من قبل؟':'هل أنفق أكثر من قبل؟')+'</div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:12px 0"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px"><small style="opacity:.65">'+(isAll?'المجموع الكلي':'مجموع السنة')+'</small><div class="num" style="font-size:24px;font-weight:900">'+(net&&total<0?'<bdi dir="ltr">−'+fmtA(-total)+'</bdi>':fmtA(total))+' د.م</div></div>'
+   +(isAll?'':'<div style="text-align:left"><small style="opacity:.65">مقارنة بالسنة السابقة</small><div dir="ltr" style="font-size:24px;font-weight:700;color:'+(ch===null?'inherit':good?'#2FA84F':'#E0443A')+'">'+(ch===null?'—':(ch>0?'+':'')+ch+'%')+'</div></div>')+'</div>'
+   +'<svg viewBox="0 0 372 216" style="width:100%;display:block;direction:ltr" role="img" aria-label="منحنى '+name+'">'+g
+   +'<path d="M'+pts.join(' L')+' L'+endX+' '+Y0+' L'+X(0)+' '+Y0+' Z" fill="'+col+'" fill-opacity=".18"/><path d="M'+pts.join(' L')+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'+(isAll?V.map((v,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Yp(v).toFixed(1)+'" r="3.5" fill="'+col+'"/>').join(''):'')+'</svg></div>';
+}
+/* كل أنواع العمليات، بما فيها التي لم تُسجَّل لها أي عملية في الفترة */
+function statsOps(kind){
+  const M=new Map(),add=(n,cat)=>{const key=opKey(n);if(key&&!M.has(key))M.set(key,{key,n:String(n).trim(),cat,v:0,c:0,last:''});};
+  D.opTypes.filter(o=>kind==='in'?o.inn:o.out).forEach(o=>add(o.name,o.cat));
+  D.tx.filter(t=>t.k===kind&&t.ot).forEach(t=>add(t.ot,t.cat));
+  D.tx.filter(t=>t.k===kind&&inStats(t)).forEach(t=>{const o=M.get(opKey(t.ot));if(!o)return;o.v+=+t.a||0;o.c++;if(t.d>o.last)o.last=t.d;});
+  return [...M.values()].sort((a,b)=>b.v-a.v||a.n.localeCompare(b.n,'ar'));
+}
+function statsOpList(kind,total){
+  const row=(key,ic,n,info,v)=>'<button type="button" class="stw-row stw-op'+(stS.op===key?' on':'')+'" data-op="'+escH(key)+'" aria-pressed="'+(stS.op===key)+'"><span class="stw-ic">'+ic+'</span><span class="stw-n">'+n+'<small>'+info+'</small></span><b class="num stw-a">'+fmtA(v)+' د.م</b></button>';
+  return '<div class="stw-list" style="--sel:'+(kind==='in'?'#2FA84F':'#E0443A')+'">'+statsOps(kind).map(o=>{const c=CATS[o.cat]||{n:'—',i:'🏷️'};
+      const info=escH(c.n)+' · عدد العمليات: '+o.c+(o.c?' · النسبة: '+(total?Math.round(o.v/total*100):0)+'% · آخر عملية: <bdi>'+o.last.split('-').reverse().join('/')+'</bdi>':'');
+      return row(o.key,c.i,escH(o.n),info,o.v);}).join('')+'</div>';
+}
+function statsNetList(){
+  const byYear=stS.p==='all',M={};
+  D.tx.filter(t=>(t.k==='in'||t.k==='out')&&inStats(t)).forEach(t=>{const k=t.d.slice(0,byYear?4:7),r=M[k]||(M[k]={in:0,out:0});r[t.k]+=+t.a||0;});
+  const amt=v=>'<bdi dir="ltr">'+(v<0?'−':'')+fmtA(Math.abs(r2(v)))+'</bdi>';
+  const rows=Object.keys(M).sort().reverse().map(k=>{const r=M[k],n=r.in-r.out,l=byYear?k:AR[+k.slice(5)-1]+' '+k.slice(0,4);
+    return '<div class="stw-row"><span class="stw-n" style="flex:1">'+l+'<small style="display:block;font-size:12px;line-height:1.7"><span style="color:#2FA84F">المداخيل: '+amt(r.in)+'</span> · <span style="color:#E0443A">المصاريف: '+amt(r.out)+'</span></small></span><b class="num stw-a" style="color:#2196F3">'+amt(n)+' د.م</b></div>';}).join('');
+  return rows?'<div class="stw-list">'+rows+'</div>':'<div class="stw-empty">لا توجد عمليات في هذه الفترة</div>';
+}
 function renderStats(){
   const inc=statsData('in'),out=statsData('out'),cur=stS.tab==='in'?inc:out;
   const lab=stS.p==='all'?'الكل':stS.p==='year'?String(stS.y):AR[stS.m]+' '+stS.y, hid=stS.p==='all'?' style="visibility:hidden"':'';
   const chev=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
-  const tab=(id,t,tot)=>'<button type="button" class="stw-tab'+(stS.tab===id?' on':'')+'" data-tab="'+id+'"><span>'+t+'</span> <b class="num">'+fmtA(tot)+' د.م</b></button>';
+  const tab=(id,t)=>'<button type="button" class="stw-tab'+(stS.tab===id?' on':'')+'" data-tab="'+id+'"><span>'+t+'</span></button>';
   $('statsWin').innerHTML=
-   '<div class="stw-top"><div class="stw-nav"><button type="button" class="arw"'+hid+' data-nav="-1" aria-label="السابق">'+chev('M9 6l6 6-6 6')+'</button><b>'+lab+'</b><button type="button" class="arw"'+hid+' data-nav="1" aria-label="التالي">'+chev('M15 6l-6 6 6 6')+'</button></div>'
+   '<div class="stw-top"><div class="stw-nav"><button type="button" class="arw"'+hid+' data-nav="1" aria-label="التالي">'+chev('M9 6l6 6-6 6')+'</button><b>'+lab+'</b><button type="button" class="arw"'+hid+' data-nav="-1" aria-label="السابق">'+chev('M15 6l-6 6 6 6')+'</button></div>'
    +'<div class="stw-per"><button type="button" data-menu="1">'+(stS.p==='year'?'سنة':stS.p==='all'?'الكل':'شهر')+' '+chev('M6 9l6 6 6-6')+'</button>'
    +(stS.menu?'<div class="stw-menu"><button type="button" data-p="month"'+(stS.p==='month'?' class="on"':'')+'>شهر</button><button type="button" data-p="year"'+(stS.p==='year'?' class="on"':'')+'>سنة</button><button type="button" data-p="all"'+(stS.p==='all'?' class="on"':'')+'>الكل</button></div>':'')+'</div>'
    +'<button type="button" class="stw-x" data-close="1" aria-label="إغلاق">'+chev('M6 6l12 12M18 6L6 18')+'</button></div>'
-   +'<div class="stw-tabs">'+tab('in','المداخيل',inc.total)+tab('out','المصاريف',out.total)+'</div>'
-   +'<div class="stw-body">'+(cur.items.length
-     ?'<div class="stw-pie">'+statsPie(cur.items)+'</div><div class="stw-list">'+cur.items.map(it=>'<div class="stw-row"><span class="stw-pct" style="background:'+it.col+';color:'+(darkTxt(it.col)?'#3a2f00':'#fff')+'">'+Math.round(it.pct)+'%</span><span class="stw-ic">'+it.ic+'</span><span class="stw-n">'+escH(it.n)+'</span><b class="num stw-a">'+fmtA(it.v)+' د.م</b></div>').join('')+'</div>'
+   +'<div class="stw-tabs">'+tab('in','المداخيل')+tab('out','المصاريف')+tab('net','الرصيد الصافي')+'</div>'
+   +'<div class="stw-body">'+(stS.tab==='net'?(stS.p!=='month'?statsTrend('net'):'')+statsNetList():stS.p!=='month'?statsTrend(stS.tab)+statsOpList(stS.tab,cur.total):cur.items.length
+      ?'<div class="stw-pie">'+statsPie(cur.items)+'</div><div class="stw-list">'+cur.items.map(it=>'<div class="stw-row"><span class="stw-pct" style="background:'+it.col+';color:'+(darkTxt(it.col)?'#3a2f00':'#fff')+'">'+Math.round(it.pct)+'%</span><span class="stw-ic">'+it.ic+'</span><span class="stw-n">'+escH(it.n)+'</span><b class="num stw-a">'+fmtA(it.v)+' د.م</b></div>').join('')+'</div>'
      :'<div class="stw-empty">لا توجد '+(stS.tab==='in'?'مداخيل':'مصاريف')+' في هذه الفترة</div>')+'</div>';
 }
 $('statsWin').onclick=e=>{
@@ -2111,9 +2174,10 @@ $('statsWin').onclick=e=>{
   if(b.dataset.nav){ if(stS.p==='all') return; const n=+b.dataset.nav; if(stS.p==='year') stS.y+=n; else{ stS.m+=n; if(stS.m<0){stS.m=11;stS.y--;} if(stS.m>11){stS.m=0;stS.y++;} } stS.menu=false; renderStats(); return; }
   if(b.dataset.menu){ stS.menu=!stS.menu; renderStats(); return; }
   if(b.dataset.p){ stS.p=b.dataset.p; stS.menu=false; renderStats(); return; }
-  if(b.dataset.tab){ stS.tab=b.dataset.tab; stS.menu=false; renderStats(); }
+  if(b.dataset.tab){ stS.tab=b.dataset.tab; stS.op=''; stS.menu=false; renderStats(); return; }
+  if(b.dataset.op!==undefined){ stS.op=stS.op===b.dataset.op?'':b.dataset.op; stS.menu=false; renderStats(); const w=$('statsWin').querySelector('.stw-body'); if(w) w.scrollTop=0; }
 };
-function openStats(){ stS={y:st.y,m:st.m,p:st.period==='all'?'all':st.period==='year'?'year':'month',tab:'out',menu:false}; renderStats(); $('statsBg').classList.add('open'); const b=$('statsWin').querySelector('.stw-body'); if(b) b.scrollTop=0; }
+function openStats(){ stS={y:st.y,m:st.m,p:'all',tab:'in',menu:false,op:''}; renderStats(); $('statsBg').classList.add('open'); const b=$('statsWin').querySelector('.stw-body'); if(b) b.scrollTop=0; }
 {const sc=sh.querySelector('.score'); if(sc){ sc.style.cursor='pointer'; sc.setAttribute('role','button'); sc.setAttribute('aria-label','عرض إحصائيات الفئات'); sc.onclick=openStats; }}
 bindWheelPress(sh,$('pm'),()=>({items:AR,index:st.m,onPick:i=>{st.m=i;st.period='month';draw();}}),()=>{st.period='month';draw();});
 bindWheelPress(sh,$('py'),()=>{const ys=wheelYearList(st.y);return {items:ys,index:ys.indexOf(st.y),onPick:i=>{st.y=ys[i];if(st.period==='day')st.period='month';draw();}};},()=>{st.period='year';draw();});
@@ -2182,6 +2246,9 @@ function acc2ArmReset(){acc2Arm=false;$('acc2Del').classList.remove('arm');$('ac
 function acc2Sync(){
  const cash=$('acc2Kind').value==='cash';
  $('acc2BankW').style.display=cash?'none':'block';
+ const dig=$('acc2Kind').value==='digital';
+ $('acc2BankW').querySelector('label').textContent=dig?'اسم الحساب الرقمي':'اسم البنك';
+ $('acc2Bank').placeholder=dig?'مثال: PayPal أو محفظة إلكترونية':'مثال: التجاري وفا بنك';
  $('acc2CurW').style.display=cash?'block':'none';
  const eur=cash&&$('acc2Cur').value==='EUR';
  $('acc2RateW').style.display=eur?'block':'none';
@@ -2191,8 +2258,8 @@ function openAcc2(i){
  acc2Edit=(typeof i==='number')?i:-1;acc2ArmReset();
  const a=acc2Edit>=0?D.acc[acc2Edit]:null;
  $('acc2Title').textContent=a?'تعديل الحساب':'إضافة حساب';
- $('acc2Kind').value=a&&a.kind==='cash'?'cash':'bank';
- $('acc2Bank').value=a&&a.kind==='bank'?a.n:'';
+ $('acc2Kind').value=a&&(a.kind==='cash'||a.kind==='digital')?a.kind:'bank';
+ $('acc2Bank').value=a&&(a.kind==='bank'||a.kind==='digital')?a.n:'';
  $('acc2Cur').value=a&&a.cur==='EUR'?'EUR':'MAD';
  $('acc2Bal').value=a?a.bal:'';
  $('acc2Rate').value=a&&a.rate?a.rate:'';
@@ -2206,14 +2273,14 @@ $('acc2Kind').onchange=acc2Sync;$('acc2Cur').onchange=acc2Sync;
 $('acc2Bg').onclick=e=>{if(e.target.id==='acc2Bg')$('acc2Bg').classList.remove('open');};
 $('acc2Save').onclick=()=>{
  const kind=$('acc2Kind').value,cash=kind==='cash',bank=$('acc2Bank').value.trim();
- if(!cash&&!bank){$('acc2Bank').focus();showToast('أدخل اسم البنك');return;}
+ if(!cash&&!bank){$('acc2Bank').focus();showToast(kind==='digital'?'أدخل اسم الحساب الرقمي':'أدخل اسم البنك');return;}
  const v=parseFloat($('acc2Bal').value);
  if($('acc2Bal').value.trim()===''||isNaN(v)){$('acc2Bal').focus();showToast('أدخل الرصيد');return;}
  const cur=cash?$('acc2Cur').value:'MAD';
  let rate=0;
  if(cur==='EUR'){rate=parseFloat($('acc2Rate').value);if(isNaN(rate)||rate<=0){$('acc2Rate').focus();showToast('أدخل سعر الصرف');return;}}
  const o=cash?{kind:'cash',tag:'نقدي',n:cur==='EUR'?'نقداً بالأورو':'نقداً بالدرهم',b:'محفظة',c:cur==='EUR'?ACC2_EUR_C:ACC2_CASH_C,cur:cur,rate:rate,bal:v}
-            :{kind:'bank',tag:'بنكي',n:bank,b:'حساب بنكي',c:ACC2_BANK_C,cur:'MAD',rate:0,bal:v};
+            :{kind:kind,tag:kind==='digital'?'رقمي':'بنكي',n:bank,b:kind==='digital'?'حساب رقمي':'حساب بنكي',c:ACC2_BANK_C,cur:'MAD',rate:0,bal:v};
  if(acc2Edit>=0){Object.assign(D.acc[acc2Edit],o);showToast('تم تعديل الحساب');}
  else{D.acc.push(o);st.acc=D.acc.length-1;showToast('تمت إضافة الحساب');}
  setDef(acc2Edit>=0?acc2Edit:D.acc.length-1,$('acc2Def').checked);
@@ -2349,7 +2416,7 @@ $('txSave').onclick=()=>{
  /* إلغاء أثر العملية القديمة على رصيد حسابها ثم تطبيق الجديدة */
  applyTxBal(D,t,-1);
  t.k=txKind;t.cat=p[0];t.ot=p[1]||'';t.a=a;t.ac=ac;
- applyTxBal(D,t,1);t.d=d;t.nt=$('txNote').value.trim();
+ t.d=d;applyTxBal(D,t,1);t.nt=$('txNote').value.trim();
  persist();$('txBg').classList.remove('open');draw();showToast('تم تعديل العملية');
 };
 $('txDel').onclick=()=>{
@@ -2418,7 +2485,7 @@ $('fillList').onclick=e=>{
 
 /* إضافة / تعديل الفئات */
 const CAT_COLORS=['#D6316C','#E8833A','#B8862E','#2FA84F','#14A38B','#0EA5E9','#3B82C4','#8B5CF6','#C2417C','#555555'];
-const CAT_TYPE_L={need:'أساسيات',want:'كماليات',sav:'ادخار','in':'دخل'};
+
 let catEditKey=null,catColor=CAT_COLORS[0];
 const cleanTxt=v=>String(v==null?'':v).replace(/[<>&]/g,'').trim();
 function paintColors(){$('catColors').innerHTML=CAT_COLORS.map(c=>`<button type="button" class="sw${c===catColor?' on':''}" data-c="${c}" style="background:${c}" aria-label="لون"></button>`).join('');}
@@ -2426,16 +2493,40 @@ function catCeilVis(){const t=catEditKey?CATS[catEditKey].t:$('catType').value;$
 function openCatSheet(key){
  catEditKey=(key&&CATS[key])?key:null;const c=catEditKey?CATS[catEditKey]:null;
  $('catTitle').textContent=c?'تعديل الفئة':'إضافة فئة';
+ const env=!!c&&(c.t==='need'||c.t==='want');
+ $('catOps').style.display=env?'block':'none';$('catOpName').value='';$('catOpAmt').value='';if(env)catOpRender();
  $('catName').value=c?c.n:'';$('catIcon').value=c?c.i:'🏷️';
  catColor=c?c.c:CAT_COLORS[0];paintColors();
- $('catType').value='need';
- $('catTypeBox').style.display=c?'none':'block';
- $('catTypeNote').style.display=c?'block':'none';
- if(c)$('catTypeNote').textContent='نوع الفئة: '+CAT_TYPE_L[c.t]+' — لا يمكن تغييره حتى لا تتأثر إحصائيات العمليات السابقة.';
+ $('catType').value=c?c.t:'need';
+ $('catStyleBox').style.display=c?'none':'block';
  $('catCeil').value=c&&c.b?c.b:'';
  catCeilVis();$('catBg').classList.add('open');
  setTimeout(()=>$('catName').focus(),50);
 }
+function catOpRender(){
+ const L=D.opTypes.filter(o=>o.cat===catEditKey),td=todayStr();
+ $('catOpList').innerHTML=L.length?L.map(o=>{const p=opAmt(o,td);return `<div class="op-row"><input class="f" style="flex:1;margin:0" maxlength="40" data-ren="${o.id}" value="${escH(o.name)}" aria-label="اسم نوع العملية">${p>0?`<span class="op-amt"><bdi>${fmtAmt(p)}</bdi> د.م</span>`:''}<button type="button" class="op-del" data-del="${o.id}" aria-label="حذف" title="حذف">✕</button></div>`;}).join(''):'<p class="op-note">لا توجد أنواع عمليات بعد.</p>';
+}
+const opTaken=(n,id)=>D.opTypes.some(x=>x.id!==id&&String(x.name).trim().toLowerCase()===n.toLowerCase());
+$('catOpAdd').onclick=()=>{
+ const name=$('catOpName').value.trim(),raw=$('catOpAmt').value.trim(),amt=raw===''?0:parseFloat(raw);
+ if(!name){$('catOpName').focus();showToast('أدخل نوع العملية');return;}
+ if(isNaN(amt)||amt<0){$('catOpAmt').focus();showToast('أدخل مبلغاً صالحاً');return;}
+ if(opTaken(name)){showToast('هذا النوع مضاف مسبقاً');return;}
+ const o={id:Date.now(),cat:catEditKey,name:name,out:true,inn:false,prices:[]};
+ setOpAmt(o,amt,todayStr());D.opTypes.push(o);persist();
+ $('catOpName').value='';$('catOpAmt').value='';catOpRender();showToast('تمت إضافة «'+name+'»');
+};
+$('catOpList').onchange=e=>{
+ const o=D.opTypes.find(x=>String(x.id)===e.target.dataset.ren);if(!o)return;
+ const n=e.target.value.trim();
+ if(!n||opTaken(n,o.id)){e.target.value=o.name;showToast(n?'هذا النوع مضاف مسبقاً':'أدخل نوع العملية');return;}
+ o.name=n;persist();showToast('تم تعديل نوع العملية');
+};
+$('catOpList').onclick=e=>{
+ const b=e.target.closest('[data-del]');if(!b)return;
+ D.opTypes=D.opTypes.filter(x=>String(x.id)!==b.dataset.del);persist();catOpRender();showToast('تم حذف النوع');
+};
 $('catNew').onclick=()=>openCatSheet(null);
 $('catEdit').onclick=()=>openCatSheet($('fillCat').value);
 $('catType').onchange=catCeilVis;
@@ -2446,7 +2537,7 @@ $('catSave').onclick=()=>{
  const n=cleanTxt($('catName').value),ic=cleanTxt($('catIcon').value)||'🏷️';
  if(!n){$('catName').focus();showToast('أدخل اسم الفئة');return;}
  if(Object.keys(CATS).some(k=>k!==catEditKey&&CATS[k].n===n)){showToast('توجد فئة بنفس الاسم');return;}
- const t=catEditKey?CATS[catEditKey].t:$('catType').value;
+ const old=catEditKey&&CATS[catEditKey].t,t=old||$('catType').value;
  const raw=$('catCeil').value.trim(),b=raw===''?0:parseFloat(raw);
  if(isNaN(b)||b<0){$('catCeil').focus();showToast('أدخل سقفاً صالحاً');return;}
  let key=catEditKey;
@@ -2455,9 +2546,9 @@ $('catSave').onclick=()=>{
   CATS[key]={n:n,i:ic,c:catColor,t:t};
   D.customCats.push({id:key,n:n,i:ic,c:catColor,t:t});
  }else{
-  Object.assign(CATS[key],{n:n,i:ic,c:catColor});
+  Object.assign(CATS[key],{n:n,i:ic,c:catColor,t:t});
   const cc=D.customCats.find(x=>x.id===key);
-  if(cc){cc.n=n;cc.i=ic;cc.c=catColor;}else{D.catOv[key]={n:n,i:ic,c:catColor};}
+  if(cc){cc.n=n;cc.i=ic;cc.c=catColor;cc.t=t;}else{D.catOv[key]={n:n,i:ic,c:catColor,t:t};}
  }
  if((t==='need'||t==='want')&&b>0){CATS[key].b=Math.round(b);D.ceilings=D.ceilings||{};D.ceilings[key]=CATS[key].b;}
  persist();$('catBg').classList.remove('open');
