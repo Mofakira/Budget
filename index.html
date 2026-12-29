@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="" style="--sys-bottom: #151515; --app-height: 720.3333129882812px;"><head>
+<html lang="ar" dir="rtl" class="" style="--sys-bottom: #151515; --app-height: 911px;"><head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
@@ -287,7 +287,7 @@ body.dark-mode .sy-in,body.dark-mode .sy-cancel{background:rgba(255,255,255,.06)
 body.dark-mode .sy-msg{color:#FF6FA3}
 
 </style>
-<meta name="theme-color" content="#151515"><meta name="msapplication-navbutton-color" content="#151515"></head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta name="theme-color" content="#151515"><meta name="msapplication-navbutton-color" content="#151515"></head>
 <body class="">
 <script>
 (function(){try{var d=localStorage.getItem('exam-app-dark-mode');if(d==='1'||d==='0'){var on=d==='1';document.documentElement.classList.toggle('dark-mode',on);document.body.classList.toggle('dark-mode',on);if(window.__syncSystemBars)window.__syncSystemBars(on);}}catch(e){}})();
@@ -1129,7 +1129,7 @@ function xlsReadRows(X, buf){
       const t = text(cell(r,c));
       if(t==='التاريخ') m.d=c; else if(t==='نوع العملية') m.k=c; else if(t==='العملية') m.n=c; else if(t==='المبلغ') m.a=c; else if(t==='الحساب') m.c=c;
     }
-    if(m.d!==undefined){ map = Object.assign({k:m.d+1, n:m.d+2, a:m.d+3, c:m.d+4}, m); start = r+1; break; }
+    if(m.d!==undefined){ map = Object.assign({k:m.d+1, n:m.d+2, a:m.d+3, c:m.d+4}, m); start = r+1; const ty=c=>/دخل|إيراد|ايراد|مصروف|مصاريف|خرج/.test(text(cell(start,c))); if(!ty(map.k)&&ty(map.n)){ const x=map.k; map.k=map.n; map.n=x; } break; }
   }
   const rows = []; let bad = 0;
   for(let r=start; r<=rg.e.r; r++){
@@ -1290,39 +1290,61 @@ async function renderAppSettings(){
       </div>
     </div>
 
+    <div class="st-section" style="--i:4">
+      <div class="sy-group">
+        <button class="sy-row" id="settingsAddBtn" type="button" aria-expanded="false" aria-controls="syAddFold">
+          <span class="sy-ic">${I('<path d="M12 5v14M5 12h14"/>')}</span>
+          <span class="sy-txt"><b>الإضافات</b><small>الحسابات والأظرفة وأنواع العمليات</small></span>${icChev}
+        </button>
+        <div class="sy-fold" id="syAddFold"><div>
+          <div class="sy-form"><div class="sy-actions" style="flex-direction:column"><button type="button" class="sy-cancel" id="setAddAcc">إضافة حساب</button><button type="button" class="sy-cancel" id="setAddEnv">إضافة ظرف</button><button type="button" class="sy-cancel" id="setAddOp">إضافة عملية</button></div></div>
+        </div></div>
+      </div>
+    </div>
+
     <div class="st-section" style="--i:5">
       <div class="sy-group">
-        <button class="sy-row" id="settingsResetBtn" type="button" aria-expanded="false">
+        <button class="sy-row" id="settingsResetBtn" type="button" aria-haspopup="dialog">
           <span class="sy-ic">${I('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')}</span>
           <span class="sy-txt"><b>إعادة الضبط</b><small>حذف العمليات وتصفير الأرصدة</small></span>${icChev}
         </button>
-        <div class="sy-fold" id="syResetFold"><div>
-          <form class="sy-form" id="syResetForm" autocomplete="off">
-            <label for="syResetPin">كلمة المرور (القن السري)</label>
-            <input class="sy-in" id="syResetPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-            <div class="sy-msg" id="syResetMsg" aria-live="polite">تبقى أسماء العمليات والحسابات والفئات.</div>
-            <div class="sy-actions"><button type="submit" class="sy-save sy-go">إعادة الضبط</button></div>
-          </form>
-        </div></div>
       </div>
     </div>
   </div>`;
 
   mountSettingsBar();
   document.getElementById('settingsStatsBtn').onclick = openStatsScreen;
-  const resetBtn = document.getElementById('settingsResetBtn');
-  resetBtn.onclick = ()=>{ const open = document.getElementById('syResetFold').classList.toggle('open'); resetBtn.setAttribute('aria-expanded', String(open)); };
-  document.getElementById('syResetForm').onsubmit = async e=>{
-    e.preventDefault();
-    const pin = document.getElementById('syResetPin'), out = document.getElementById('syResetMsg');
-    if(pin.value.trim() !== readCreds().pin){ out.textContent = 'كلمة المرور غير صحيحة.'; return; }
-    if(!confirm('سيتم حذف جميع العمليات وتصفير أرصدة الحسابات نهائياً. هل تريد المتابعة؟')) return;
-    let D=null; try{ D = JSON.parse(await storageGet(APP_CFG.dataKey,false)); }catch(err){}
-    if(!D || !Array.isArray(D.acc)){ out.textContent = 'لا توجد بيانات محفوظة.'; return; }
-    D.tx = []; D.acc.forEach(a=>{ a.bal = 0; });
-    await storageSet(APP_CFG.dataKey, JSON.stringify(D), false);
-    pin.value=''; out.textContent='';
-    showToast('تمت إعادة الضبط');
+  document.getElementById('settingsResetBtn').onclick = ()=>{
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+    const dark = document.body.classList.contains('dark-mode');
+    ov.innerHTML = `<form role="dialog" aria-modal="true" aria-label="إعادة الضبط" dir="rtl" autocomplete="off" style="width:100%;max-width:340px;box-sizing:border-box;padding:22px;border-radius:20px;text-align:center;background:${dark?'#222':'#fff'};color:${dark?'#f3f3f3':'#222'};font-family:Tajawal,sans-serif">
+      <h3 style="margin:0 0 8px">إعادة الضبط</h3>
+      <p style="margin:0 0 14px;line-height:1.7">سيتم حذف جميع العمليات وتصفير أرصدة الحسابات نهائياً.<br>أدخل القن السري للتأكيد.</p>
+      <input class="sy-in" type="password" inputmode="numeric" autocomplete="off" aria-label="القن السري" placeholder="••••" style="text-align:center">
+      <div class="sy-msg" aria-live="polite" style="min-height:22px;margin:8px 0;color:#D63B3B"></div>
+      <div style="display:flex;gap:10px"><button type="submit" class="sy-save sy-go" style="flex:1">تأكيد</button><button type="button" class="sy-cancel" style="flex:1">إلغاء</button></div>
+    </form>`;
+    document.body.appendChild(ov);
+    const form = ov.querySelector('form'), pin = ov.querySelector('input'), out = ov.querySelector('.sy-msg');
+    const close = ()=> ov.remove();
+    ov.querySelector('.sy-cancel').onclick = close;
+    pin.focus();
+    let busy = false;
+    form.onsubmit = async e=>{
+      e.preventDefault();
+      if(busy) return;
+      if(pin.value.trim() !== readCreds().pin){ out.textContent = 'القن السري غير صحيح.'; pin.value=''; pin.focus(); return; }
+      busy = true;
+      try{
+        const D = JSON.parse(await storageGet(APP_CFG.dataKey,false));
+        if(!D || !Array.isArray(D.acc)){ out.textContent = 'لا توجد بيانات محفوظة.'; busy = false; return; }
+        D.tx = []; D.acc.forEach(a=>{ a.bal = 0; });
+        await storageSet(APP_CFG.dataKey, JSON.stringify(D), false);
+      }catch(err){ out.textContent = 'تعذرت إعادة الضبط.'; busy = false; return; }
+      form.innerHTML = `<div style="font-size:44px">✅</div><h3 style="margin:8px 0">تمت إعادة الضبط بنجاح</h3><p style="margin:0 0 16px">حُذفت العمليات وصُفِّرت أرصدة الحسابات.</p><button type="button" class="sy-save sy-go" style="width:100%">حسناً</button>`;
+      form.querySelector('button').onclick = close;
+    };
   };
   const dataBtn = document.getElementById('settingsDataBtn');
   dataBtn.onclick = ()=>{ const open = document.getElementById('syDataFold').classList.toggle('open'); dataBtn.setAttribute('aria-expanded', String(open)); };
@@ -1350,6 +1372,9 @@ async function renderAppSettings(){
     }catch(e){ showToast('الملف غير صالح لهذا التطبيق'); }
   };
   /* تحميل البيانات: تصدير/استيراد العمليات بملف إكسيل (دمج دون تكرار) */
+  const addBtn = document.getElementById('settingsAddBtn');
+  addBtn.onclick = ()=>{ const open = document.getElementById('syAddFold').classList.toggle('open'); addBtn.setAttribute('aria-expanded', String(open)); };
+  [['setAddAcc','#openAcc2'],['setAddEnv','#openEnv'],['setAddOp','#openFill']].forEach(([id,sel])=>{ document.getElementById(id).onclick = ()=>goFromSettings(sel); });
   const xlsBtn = document.getElementById('settingsXlsBtn');
   xlsBtn.onclick = ()=>{ const open = document.getElementById('syXlsFold').classList.toggle('open'); xlsBtn.setAttribute('aria-expanded', String(open)); };
   const readStoredData = async ()=>{
@@ -1632,6 +1657,10 @@ bdi,.num,.amt{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .acc-ghost{position:absolute!important;z-index:0!important;left:10px;top:34px;font:900 78px/1 'Cairo','Tajawal',sans-serif;font-style:normal;color:var(--ac);opacity:.10;pointer-events:none;direction:ltr}
 .acc-logo.long{font-size:11.5px;letter-spacing:-.3px}
 .acc-ghost.long{font-size:58px;top:42px}
+.acc-logo.long.xl{font-size:8.5px}.acc-ghost.long.xl{font-size:40px;top:52px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.swatches button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0;font:700 9px 'Tajawal';color:var(--ink)}
+.swatches button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
 .accs .acc{height:176px}
 .acc-mid{font-size:15.5px;font-weight:800;line-height:1.4;text-align:right;overflow-wrap:anywhere;margin-top:2px}
 .acc-name small{font-size:12px;opacity:.75}
@@ -1736,7 +1765,7 @@ bdi,.num,.amt{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .stw-tab{flex:1;border:0;background:transparent;color:var(--muted);padding:15px 4px 13px;font:700 14.5px 'Tajawal',sans-serif;cursor:pointer;box-shadow:inset 0 -3px 0 transparent;transition:color .2s ease,box-shadow .2s ease}
 .stw-tab b{font-weight:800;display:inline-block}
 .stw-tab.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--rose)}
-.stw-body{flex:1;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.stw-body{flex:1;overflow:auto;padding-bottom:16px}
 .stw-pie{background:var(--card);padding:26px 6px 18px;border-bottom:1.5px solid var(--line)}
 .stw-list{margin-top:12px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stw-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -1802,6 +1831,7 @@ const BGT_HTML = `<div class="app">
       <button class="go" id="openCeil" style="margin-top:8px">الأظرفة</button>
       <button class="go" id="openFill" style="margin-top:16px">الفئات</button>
       <button class="go" id="openAcc2" style="margin-top:16px">الحسابات</button>
+      <button class="go" id="openEnv" hidden>إضافة ظرف</button>
     </div>
   </section>
 </div>
@@ -1813,9 +1843,9 @@ const BGT_HTML = `<div class="app">
   <div class="tg"><button data-t="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>العمليات</button><button id="bAppSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>الإعدادات</button></div>
 </nav>
 
-<div class="sheet-bg" id="dateBg"><div class="sheet"><h3>اختيار التاريخ</h3><label>طريقة العرض</label><select id="dateMode"><option value="day">اليوم</option><option value="month" selected>الشهر</option><option value="year">السنة</option></select><div id="dateFields"></div><button class="go" id="applyDate">عرض</button></div></div><div class="sheet-bg" id="ceilBg"><div class="sheet"><h3>الأظرفة</h3><label>اختر الظرف</label><select id="ceilCat"></select><label>السقف الشهري (د.م)</label><input class="f" id="ceilVal" type="number" inputmode="decimal" placeholder="0"><button class="go" id="saveCeil">حفظ السقف</button></div></div><div class="sheet-bg" id="accBg"><div class="sheet"><h3 id="accTitle">إضافة حساب</h3><label>اسم البنك</label><input class="f" id="accBank" placeholder="مثال: التجاري وفا بنك" maxlength="40"><label>نوع الحساب</label><select id="accType"></select><label id="accBalL">الرصيد (د.م)</label><input class="f" id="accBal" type="number" inputmode="decimal" placeholder="0"><label class="ck def-ck"><input type="checkbox" id="accDef">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="accSave">حفظ الحساب</button><button class="go del" id="accDel" style="display:none">حذف الحساب</button><p id="accDelMsg"></p></div></div><div class="sheet-bg" id="acc2Bg"><div class="sheet"><h3 id="acc2Title">إضافة حساب</h3><label>نوع الحساب</label><select id="acc2Kind"><option value="bank">بنكي</option><option value="cash">نقدي</option><option value="digital">رقمي</option></select><div id="acc2BankW"><label>اسم البنك</label><input class="f" id="acc2Bank" placeholder="مثال: التجاري وفا بنك" maxlength="40"></div><div id="acc2CurW" style="display:none"><label>العملة</label><select id="acc2Cur"><option value="MAD">بالدرهم</option><option value="EUR">بالأورو</option></select></div><div id="acc2RateW" style="display:none"><label>سعر الصرف (1 € = ؟ د.م)</label><input class="f" id="acc2Rate" type="number" inputmode="decimal" placeholder="مثال: 10.8"></div><label id="acc2BalL">الرصيد (د.م)</label><input class="f" id="acc2Bal" type="number" inputmode="decimal" placeholder="0"><label class="ck def-ck"><input type="checkbox" id="acc2Def">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="acc2Save">حفظ الحساب</button><button class="go del" id="acc2Del" style="display:none">حذف الحساب</button><p id="acc2DelMsg"></p></div></div><div class="sheet-bg" id="fillBg"><div class="sheet"><h3>الفئات</h3>
-  <label>الفئة</label>
-  <div class="cat-bar"><select id="fillCat"></select><button type="button" class="mini" id="catNew" title="إضافة فئة" aria-label="إضافة فئة">＋</button><button type="button" class="mini" id="catEdit" title="تعديل الفئة" aria-label="تعديل الفئة">✎</button></div>
+<div class="sheet-bg" id="dateBg"><div class="sheet"><h3>اختيار التاريخ</h3><label>طريقة العرض</label><select id="dateMode"><option value="day">اليوم</option><option value="month" selected>الشهر</option><option value="year">السنة</option></select><div id="dateFields"></div><button class="go" id="applyDate">عرض</button></div></div><div class="sheet-bg" id="ceilBg"><div class="sheet"><h3>الأظرفة</h3><label>اختر الظرف</label><select id="ceilCat"></select><label>السقف الشهري (د.م)</label><input class="f" id="ceilVal" type="number" inputmode="decimal" placeholder="0"><button class="go" id="saveCeil">حفظ السقف</button></div></div><div class="sheet-bg" id="accBg"><div class="sheet"><h3 id="accTitle">إضافة حساب</h3><label>اسم البنك</label><input class="f" id="accBank" placeholder="مثال: التجاري وفا بنك" maxlength="40"><label>نوع الحساب</label><select id="accType"></select><label id="accBalL">الرصيد (د.م)</label><input class="f" id="accBal" type="number" inputmode="decimal" placeholder="0"><label>لون البطاقة</label><div class="swatches" id="accColors"></div><label class="ck def-ck"><input type="checkbox" id="accDef">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="accSave">حفظ الحساب</button><button class="go del" id="accDel" style="display:none">حذف الحساب</button><p id="accDelMsg"></p></div></div><div class="sheet-bg" id="acc2Bg"><div class="sheet"><h3 id="acc2Title">إضافة حساب</h3><label>نوع الحساب</label><select id="acc2Kind"><option value="bank">بنكي</option><option value="cash">نقدي</option><option value="digital">رقمي</option></select><div id="acc2BankW"><label>اسم البنك</label><input class="f" id="acc2Bank" placeholder="مثال: التجاري وفا بنك" maxlength="40"></div><div id="acc2CurW" style="display:none"><label>العملة</label><select id="acc2Cur"><option value="MAD">بالدرهم</option><option value="EUR">بالأورو</option></select></div><div id="acc2RateW" style="display:none"><label>سعر الصرف (1 € = ؟ د.م)</label><input class="f" id="acc2Rate" type="number" inputmode="decimal" placeholder="مثال: 10.8"></div><label id="acc2BalL">الرصيد (د.م)</label><input class="f" id="acc2Bal" type="number" inputmode="decimal" placeholder="0"><label>لون البطاقة</label><div class="swatches" id="acc2Colors"></div><label class="ck def-ck"><input type="checkbox" id="acc2Def">تعيينه كحساب افتراضي للعمليات الجديدة</label><button class="go" id="acc2Save">حفظ الحساب</button><button class="go del" id="acc2Del" style="display:none">حذف الحساب</button><p id="acc2DelMsg"></p></div></div><div class="sheet-bg" id="fillBg"><div class="sheet"><h3>أنواع العمليات</h3>
+  <label>الظرف</label>
+  <div class="cat-bar"><select id="fillCat"></select></div>
   <label>نوع العملية</label><input class="f" id="fillName" maxlength="40" placeholder="مثال: فاتورة الكهرباء">
   <label>المبلغ الافتراضي (د.م) — اختياري</label><input class="f" id="fillAmt" type="number" inputmode="decimal" min="0" placeholder="0">
   <p class="op-note">يُعبَّأ هذا المبلغ تلقائياً عند اختيار هذا النوع. تغييره لا يمس العمليات السابقة، ويُعتمد الجديد ابتداءً من تاريخ التعديل.</p>
@@ -1825,10 +1855,10 @@ const BGT_HTML = `<div class="app">
   </div>
   <button class="go" id="fillAdd">إضافة</button>
   <button class="go sec" id="fillCancel" style="display:none">إلغاء التعديل</button>
-  <div class="op-title">الأنواع المضافة لهذه الفئة</div>
+  <div class="op-title">الأنواع المضافة لهذا الظرف</div>
   <div id="fillList"></div>
   <button class="go sec" id="fillClose">إغلاق</button>
-</div></div><div class="sheet-bg" id="catBg"><div class="sheet">
+</div></div><div class="sheet-bg" id="envBg"><div class="sheet"><h3>الأظرفة</h3><div id="envList"></div><button type="button" class="go" id="envNew">＋ ظرف جديد</button><button type="button" class="go sec" id="envClose">إغلاق</button></div></div><div class="sheet-bg" id="catBg"><div class="sheet">
   <h3 id="catTitle">إضافة فئة</h3>
   <label>اسم الفئة</label><input class="f" id="catName" maxlength="30" placeholder="مثال: الرياضة">
   <div id="catStyleBox"><label>الأيقونة (إيموجي)</label><input class="f" id="catIcon" maxlength="8" placeholder="🏷️">
@@ -1919,12 +1949,37 @@ if(!D.catOv||typeof D.catOv!=='object')D.catOv={};
 D.customCats.forEach(c=>{if(c&&c.id&&c.n&&!CATS[c.id])CATS[c.id]={n:c.n,i:c.i||'🏷️',c:c.c||'#D6316C',t:c.t||'need'};});
 Object.keys(D.catOv).forEach(k=>{if(CATS[k]){const o=D.catOv[k]||{};if(o.n)CATS[k].n=o.n;if(o.i)CATS[k].i=o.i;if(o.c)CATS[k].c=o.c;if(o.t)CATS[k].t=o.t;}});
 if(D.ceilings && typeof D.ceilings==='object'){Object.keys(D.ceilings).forEach(k=>{if(CATS[k]&&typeof D.ceilings[k]==='number'&&D.ceilings[k]>0)CATS[k].b=D.ceilings[k];});}
+if(!Array.isArray(D.delCats))D.delCats=[];
+D.delCats.forEach(k=>{if(CATS[k]){CATS[k].del=true;delete CATS[k].b;}});
 const persist=()=>{try{storageSet('budget:data',JSON.stringify(D),false).catch(()=>{});}catch(e){}};
 /* مرة واحدة: سحب أثر العمليات السابقة لتاريخ البداية من أرصدة الحسابات */
 const needCut=!seeded&&D.balFrom!==BAL_FROM;
 if(needCut)D.tx.forEach(t=>{const ac=D.acc[t.ac];if(ac&&t.d<BAL_FROM)ac.bal=r2((+ac.bal||0)-(t.k==='in'?1:-1)*(t.v!=null?t.v:t.a));});
 D.balFrom=BAL_FROM;
 if(seeded||needCut)persist();
+/* معطيات Classeur1.xlsx: تُدمج مرة واحدة */
+if(D.imp1!==true){
+ const TY=["الراتب", "تذكير", "تعويض جزافي", "تأمين تكميلي", "تعويض عن الإمتحان", "تعويض عن المرض", "تعويض عن مهمة", "تعويض عن الإيواء", "تعويض عن المردودية", "تأمين السيارة"],ROWS=[["2012-02-27",0,2149.86,2],["2012-02-27",0,5455.81,2],["2012-02-29",1,6200,2],["2012-03-29",0,5455.81,2],["2012-04-26",0,5455.81,2],["2012-05-29",0,5455.81,2],["2012-06-27",0,5455.81,2],["2012-06-29",2,348.33,2],["2012-07-26",0,5455.81,2],["2012-08-29",0,5455.81,2],["2012-09-26",0,5455.81,2],["2012-10-18",0,5455.81,2],["2012-11-28",0,5455.81,2],["2012-12-27",0,5415.43,2],["2013-01-07",2,6600,2],["2013-01-29",0,5415.43,2],["2013-02-05",3,80,2],["2013-02-05",3,80,2],["2013-02-11",4,300,2],["2013-02-26",0,5415.43,2],["2013-03-05",5,250,2],["2013-03-06",5,239.25,2],["2013-03-27",0,5415.43,2],["2013-04-26",0,5694.07,2],["2013-05-28",3,200,2],["2013-05-28",4,300,2],["2013-05-28",6,120,2],["2013-05-29",0,5475.57,2],["2013-06-10",4,600,2],["2013-06-26",0,5475.57,2],["2013-07-26",0,5475.57,2],["2013-08-28",0,5475.57,2],["2013-09-25",0,5475.57,2],["2013-10-28",0,5475.57,2],["2013-11-27",0,5475.57,2],["2013-12-26",0,5475.57,2],["2014-01-02",2,6600,2],["2014-01-29",0,5590.16,2],["2014-02-11",3,363.03,2],["2014-02-26",0,5545.73,2],["2014-03-27",0,5545.73,2],["2014-04-25",4,300,2],["2014-04-25",4,300,2],["2014-04-25",0,5525.73,2],["2014-04-29",4,300,2],["2014-05-13",4,300,2],["2014-05-19",3,125,2],["2014-05-31",0,5525.73,2],["2014-06-10",5,169.89,2],["2014-06-25",0,5525.73,2],["2014-07-18",6,360,2],["2014-07-21",4,600,2],["2014-07-24",0,5525.73,2],["2014-08-07",5,125,2],["2014-08-25",3,125,2],["2014-08-27",0,5525.73,2],["2014-09-26",0,5525.73,2],["2014-10-28",0,5525.73,2],["2014-11-10",5,1489.24,2],["2014-11-17",3,98.9,2],["2014-11-17",3,1380.07,2],["2014-11-26",0,5525.73,2],["2014-12-11",4,300,2],["2014-12-11",4,300,2],["2014-12-29",2,6600,2],["2014-12-29",0,5341.54,2],["2014-12-30",6,720,2],["2015-01-28",0,5525.73,2],["2015-02-25",0,5525.73,2],["2015-03-13",3,402.02,2],["2015-03-27",0,5341.54,2],["2015-04-03",5,322.2,2],["2015-04-28",0,5525.73,2],["2015-05-27",0,5525.73,2],["2015-05-29",0,5525.73,0],["2015-07-01",5,800,0],["2015-07-29",0,5525.73,0],["2015-08-29",0,5525.73,0],["2015-09-11",0,5525.73,0],["2015-10-02",6,120,0],["2015-10-02",6,120,0],["2015-10-29",0,5525.73,0],["2015-11-25",5,882.17,0],["2015-11-27",0,5525.73,0],["2015-12-10",3,130.2,0],["2015-12-24",6,480,0],["2015-12-29",6,120,0],["2015-12-29",6,120,0],["2015-12-30",0,5525.73,0],["2015-12-31",2,6600,0],["2016-01-28",0,5525.73,0],["2016-01-29",3,135,0],["2016-02-10",5,374.6,0],["2016-02-15",4,300,0],["2016-02-26",0,5525.73,0],["2016-03-30",0,5525.73,0],["2016-04-29",0,5525.73,0],["2016-05-11",4,300,0],["2016-05-30",0,5939.83,0],["2016-06-08",5,192,0],["2016-06-10",3,250,0],["2016-06-29",0,5599.24,0],["2016-07-28",0,5599.24,0],["2016-08-30",0,5599.24,0],["2016-09-29",0,5545.17,0],["2016-10-28",0,5545.17,0],["2016-11-22",6,120,0],["2016-11-29",0,5545.17,0],["2016-12-23",4,300,0],["2016-12-29",0,5545.17,0],["2016-12-30",2,6600,0],["2017-01-05",6,540,0],["2017-01-05",6,540,0],["2017-01-30",0,5491.12,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-21",6,120,0],["2017-02-27",0,5491.12,0],["2017-03-30",0,5491.12,0],["2017-04-27",0,5491.12,0],["2017-05-09",0,5491.12,0],["2017-06-01",3,113.18,0],["2017-06-29",0,5491.12,0],["2017-07-10",5,184.08,0],["2017-07-19",4,420,0],["2017-07-19",4,420,0],["2017-07-19",4,420,0],["2017-07-28",0,5491.12,0],["2017-08-15",6,120,0],["2017-08-15",6,120,0],["2017-08-15",6,120,0],["2017-08-15",6,120,0],["2017-08-15",6,120,0],["2017-08-24",0,5491.12,0],["2017-08-29",3,79.86,0],["2017-09-07",5,154.84,0],["2017-09-28",0,5491.12,0],["2017-10-13",3,385,0],["2017-10-17",5,1425,0],["2017-10-30",0,5491.12,0],["2017-11-17",5,93.49,0],["2017-11-29",0,5491.12,0],["2017-12-04",3,79.32,0],["2017-12-28",0,5491.12,0],["2018-01-04",2,6600,0],["2018-01-09",3,91.5,0],["2018-01-09",5,208.5,0],["2018-01-30",0,5437.07,0],["2018-02-15",5,125,0],["2018-02-27",0,5437.07,0],["2018-03-01",5,2511.02,0],["2018-03-09",3,125,0],["2018-03-09",3,919.54,0],["2018-03-12",0,5437.07,0],["2018-04-06",3,30,0],["2018-04-06",3,2500,0],["2018-04-23",5,142.5,0],["2018-04-27",0,5437.07,0],["2018-05-21",4,300,0],["2018-05-30",1,4141.24,0],["2018-05-30",0,6445.8,0],["2018-06-08",5,125,0],["2018-06-12",3,125,0],["2018-06-28",0,6445.8,0],["2018-07-27",0,6445.8,0],["2018-08-08",4,300,0],["2018-08-09",6,120,0],["2018-08-16",0,6445.8,0],["2018-09-27",0,6445.8,0],["2018-10-02",6,120,0],["2018-10-02",6,120,0],["2018-10-30",0,6445.8,0],["2018-11-05",4,540,0],["2018-11-09",3,175,0],["2018-11-29",0,6445.8,0],["2018-12-21",6,120,0],["2018-12-21",6,120,0],["2018-12-21",6,120,0],["2018-12-21",6,120,0],["2018-12-28",0,6445.8,0],["2019-01-02",2,7800,1],["2019-01-28",3,400,0],["2019-01-30",0,6388.32,0],["2019-02-05",5,800,0],["2019-02-27",0,6388.32,0],["2019-03-05",6,600,0],["2019-03-15",6,1020,0],["2019-03-28",0,6388.32,0],["2019-04-18",5,4500,0],["2019-04-29",0,6194.93,0],["2019-05-30",0,6357.62,0],["2019-06-17",4,840,0],["2019-06-26",3,194.72,1],["2019-06-27",0,6447.62,0],["2019-07-09",4,840,0],["2019-07-16",4,840,0],["2019-07-17",3,721.38,1],["2019-07-26",5,150.8,1],["2019-07-29",0,6988.93,0],["2019-08-02",4,840,0],["2019-08-02",5,1762.43,1],["2019-08-29",0,6588.06,0],["2019-09-18",3,30,1],["2019-09-20",3,1500,1],["2019-09-24",5,1942.5,1],["2019-09-27",0,6588.06,0],["2019-10-07",4,840,0],["2019-10-30",0,6588.06,0],["2019-11-13",6,120,0],["2019-11-25",6,120,0],["2019-11-25",6,120,0],["2019-11-28",0,6588.06,0],["2019-12-23",4,840,0],["2019-12-30",0,6588.06,0],["2020-01-30",0,6787.85,0],["2020-02-17",6,120,0],["2020-02-17",6,120,0],["2020-02-17",6,300,0],["2020-02-27",0,6990.7,0],["2020-03-10",6,120,0],["2020-03-10",6,120,0],["2020-03-10",6,300,0],["2020-03-10",6,120,0],["2020-03-10",6,120,0],["2020-03-10",6,120,0],["2020-03-10",6,120,0],["2020-03-10",6,120,0],["2020-03-10",6,120,0],["2020-03-16",3,202.67,1],["2020-03-30",0,6864.88,0],["2020-04-03",5,374.6,1],["2020-04-29",0,6635.17,0],["2020-05-21",0,6635.17,0],["2020-06-29",0,6635.17,0],["2020-07-28",0,6864.88,0],["2020-08-28",0,6864.88,0],["2020-09-29",0,6864.88,0],["2020-10-01",6,300,0],["2020-10-01",6,300,0],["2020-10-01",6,300,0],["2020-10-01",6,300,0],["2020-10-01",6,120,0],["2020-10-28",0,6864.88,0],["2020-11-26",6,300,0],["2020-11-26",6,480,0],["2020-11-27",0,6864.88,0],["2020-12-03",3,125,1],["2020-12-07",5,300,1],["2020-12-09",3,175,1],["2020-12-21",4,840,0],["2020-12-24",4,840,0],["2020-12-30",2,7800,1],["2020-12-30",0,6864.88,0],["2021-01-28",0,6964.78,0],["2021-02-25",0,6964.78,0],["2021-02-08",5,750,1],["2021-02-15",3,75,1],["2021-03-08",6,300,0],["2021-03-08",6,120,0],["2021-03-08",6,120,0],["2021-03-08",6,300,0],["2021-03-30",0,6964.78,0],["2021-04-16",3,260,1],["2021-04-29",0,6964.78,0],["2021-05-17",5,240,1],["2021-05-24",5,150,1],["2021-05-28",0,6964.78,0],["2021-06-22",3,54.82,1],["2021-06-22",3,640,1],["2021-06-22",3,25,1],["2021-06-29",5,275,1],["2021-06-29",5,272.9,1],["2021-06-29",0,6964.78,0],["2021-07-09",6,300,0],["2021-07-09",6,300,0],["2021-07-09",6,300,0],["2021-07-09",6,300,0],["2021-07-09",6,300,0],["2021-07-15",6,120,0],["2021-07-15",6,300,0],["2021-07-17",0,6964.78,0],["2021-08-30",0,6964.78,0],["2021-09-01",6,300,0],["2021-09-01",6,300,0],["2021-09-01",6,300,0],["2021-09-01",6,300,0],["2021-09-01",6,300,0],["2021-09-01",6,300,0],["2021-09-01",4,840,0],["2021-09-01",4,840,0],["2021-09-29",0,6964.78,0],["2021-10-28",0,6964.78,0],["2021-11-01",3,269.6,1],["2021-11-02",4,840,0],["2021-11-15",5,623,1],["2021-11-22",3,318,1],["2021-11-29",0,6964.78,0],["2021-12-02",5,927.1,1],["2021-12-06",6,300,0],["2021-12-06",6,300,0],["2021-12-17",3,175,1],["2021-12-17",4,840,0],["2021-12-23",7,963,1],["2021-12-28",3,129.32,1],["2021-12-30",0,6964.78,0],["2022-01-04",2,7800,1],["2022-01-04",5,150,1],["2022-01-18",3,186.34,1],["2022-01-28",0,6964.78,0],["2022-01-31",3,523,1],["2022-01-31",3,245.4,1],["2022-02-02",5,232.1,1],["2022-02-04",5,364,1],["2022-02-15",6,300,0],["2022-02-15",6,300,0],["2022-02-17",5,1921.8,1],["2022-02-25",0,6964.78,0],["2022-03-15",3,175,1],["2022-03-23",3,30,1],["2022-03-30",1,1780.26,0],["2022-03-30",0,7640.83,0],["2022-03-30",3,1500,1],["2022-04-19",6,300,0],["2022-04-19",6,480,0],["2022-04-19",6,480,0],["2022-04-19",6,300,0],["2022-04-20",3,219,1],["2022-04-20",5,292.5,1],["2022-04-20",3,175,1],["2022-04-26",3,165.75,1],["2022-04-28",0,7640.83,0],["2022-05-17",5,1070,1],["2022-05-23",3,176.96,1],["2022-05-23",3,191.01,1],["2022-05-27",3,800,1],["2022-05-30",0,7640.83,0],["2022-06-06",5,784.6,1],["2022-06-06",3,3.7,1],["2022-06-06",3,250,1],["2022-06-08",6,300,0],["2022-06-08",6,300,0],["2022-06-08",6,480,0],["2022-06-08",6,300,0],["2022-06-08",6,480,0],["2022-06-08",6,480,0],["2022-06-08",6,480,0],["2022-06-08",6,480,0],["2022-06-08",6,300,0],["2022-06-11",4,840,0],["2022-06-14",4,840,0],["2022-06-29",0,7640.83,0],["2022-07-06",5,705.7,1],["2022-07-06",5,4500,1],["2022-07-06",4,840,0],["2022-07-12",3,395.8,1],["2022-07-27",1,810,0],["2022-07-27",0,7970.83,0],["2022-08-01",3,17.6,1],["2022-08-05",5,680.4,1],["2022-08-10",4,840,0],["2022-08-22",4,420,0],["2022-08-30",0,7970.83,0],["2022-09-13",5,88,1],["2022-09-19",3,33,1],["2022-09-19",3,37.44,1],["2022-09-29",0,7970.83,0],["2022-10-04",6,300,0],["2022-10-04",6,480,0],["2022-10-04",6,480,0],["2022-10-28",0,7970.83,0],["2022-11-04",5,313.7,1],["2022-11-24",6,480,0],["2022-11-24",6,480,0],["2022-11-29",0,7970.83,0],["2022-12-06",6,300,0],["2022-12-06",6,300,0],["2022-12-09",5,75,1],["2022-12-12",4,840,0],["2022-12-14",3,78.59,1],["2022-12-15",4,420,0],["2022-12-21",3,208.04,1],["2022-12-28",3,480,1],["2022-12-29",0,7970.83,0],["2023-01-30",0,8123.24,0],["2023-02-27",0,8123.24,0],["2023-03-14",6,480,0],["2023-03-14",6,480,0],["2023-03-14",6,480,0],["2023-03-30",6,480,0],["2023-03-30",6,480,0],["2023-03-30",6,480,0],["2023-03-30",6,300,0],["2023-03-30",0,8123.24,0],["2023-04-07",4,840,0],["2023-04-07",4,840,0],["2023-04-27",0,8123.24,0],["2023-04-26",3,160,1],["2023-05-30",0,8123.24,0],["2023-05-31",3,138.33,1],["2023-06-21",6,300,0],["2023-06-21",6,300,0],["2023-06-21",6,840,0],["2023-06-21",6,840,0],["2023-06-21",6,300,0],["2023-06-22",0,8123.24,0],["2023-06-07",5,160,1],["2023-06-27",5,225,1],["2023-07-28",0,8123.24,0],["2023-08-30",0,8123.24,0],["2023-09-13",6,480,0],["2023-09-13",6,480,0],["2023-09-13",6,480,0],["2023-09-13",6,480,0],["2023-09-27",0,8123.24,0],["2023-10-30",0,8123.24,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-10-31",6,480,0],["2023-11-15",3,160,1],["2023-11-29",0,8123.24,0],["2023-12-12",5,160,1],["2023-12-27",2,7800,1],["2023-12-28",0,8123.24,0],["2023-12-28",1,49.94,0],["2024-01-30",0,8202.1,0],["2024-02-06",7,1400,1],["2024-02-28",0,8202.1,0],["2024-03-05",6,480,0],["2024-03-05",6,480,0],["2024-03-05",6,480,0],["2024-03-07",4,840,0],["2024-03-07",4,840,0],["2024-03-22",3,75,1],["2024-03-25",4,840,0],["2024-03-29",0,8202.1,0],["2024-04-19",6,480,0],["2024-04-30",0,8202.1,0],["2024-05-10",5,600,1],["2024-05-25",4,840,0],["2024-05-29",6,480,0],["2024-05-29",6,480,0],["2024-05-30",0,8202.1,0],["2024-06-12",0,8202.1,0],["2024-06-27",4,840,0],["2024-07-29",0,8202.1,0],["2024-08-12",1,399.18,0],["2024-08-12",0,8658.31,0],["2024-08-12",4,840,0],["2024-09-26",6,480,0],["2024-09-26",6,480,0],["2024-09-26",6,480,0],["2024-09-26",4,840,0],["2024-09-27",0,8658.31,0],["2024-10-01",5,80,1],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,480,0],["2024-10-10",6,300,0],["2024-10-30",0,8658.31,0],["2024-11-13",3,209.9,1],["2024-11-19",4,840,0],["2024-11-28",0,8658.31,0],["2024-12-06",5,329.4,1],["2024-12-30",0,8658.31,0],["2025-01-06",2,7800,0],["2025-01-30",0,8976.3,0],["2025-02-13",4,840,0],["2025-02-14",4,840,0],["2025-02-25",6,120,0],["2025-02-25",6,300,0],["2025-02-25",6,480,0],["2025-02-25",6,480,0],["2025-02-27",0,8976.3,0],["2025-03-14",4,840,0],["2025-03-14",4,840,0],["2025-03-27",0,8976.3,0],["2025-03-27",6,480,0],["2025-03-27",6,480,0],["2025-03-27",6,480,0],["2025-03-27",6,480,0],["2025-04-22",4,840,0],["2025-04-29",0,8976.3,0],["2025-05-23",6,480,0],["2025-05-23",6,300,0],["2025-05-23",6,300,0],["2025-05-29",0,8976.3,0],["2025-06-26",0,8976.3,0],["2025-07-29",0,9591.34,0],["2025-08-04",3,169.89,1],["2025-08-18",5,196.3,1],["2025-08-28",0,9591.34,0],["2025-09-04",4,840,0],["2025-09-18",4,840,0],["2025-09-29",0,9591.34,0],["2025-09-29",6,480,0],["2025-09-29",6,480,0],["2025-09-29",6,480,0],["2025-09-29",6,300,0],["2025-09-29",6,300,0],["2025-09-29",6,300,0],["2025-09-29",6,300,0],["2025-10-20",5,1207.8,1],["2025-10-22",3,569.51,1],["2025-10-30",0,9591.34,0],["2025-11-27",0,9591.34,0],["2025-12-08",3,130,1],["2025-12-12",5,150,1],["2025-12-23",2,7800,1],["2025-12-27",0,9591.34,0],["2025-12-30",0,9591.34,0],["2026-01-29",0,9608,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-05",6,480,0],["2026-02-13",3,301.96,1],["2026-02-25",5,1614,1],["2026-02-26",6,9608,0],["2026-03-05",3,240.28,1],["2026-03-17",5,187.7,1],["2026-03-24",4,840,0],["2026-03-30",8,13713.31,0],["2026-03-30",0,9885.54,0],["2026-03-31",3,125,1],["2026-04-08",6,480,0],["2026-04-08",6,480,0],["2026-04-08",6,480,0],["2026-04-10",5,150,1],["2026-04-28",6,480,0],["2026-04-28",6,480,0],["2026-04-28",6,480,0],["2026-04-29",0,9684.39,0],["2026-05-11",9,3500,1],["2026-05-19",3,85,1],["2026-05-19",0,9684.39,0],["2026-06-02",5,150,1],["2026-06-26",3,125,1],["2026-06-29",0,9684.39,0],["2026-07-09",6,480,0],["2026-07-09",6,480,0],["2026-07-09",6,480,0],["2026-07-09",6,480,0],["2026-07-14",5,150,1],["2026-07-21",6,480,0],["2026-07-29",0,9684.39,0],["2026-08-04",6,480,0],["2026-08-04",6,480,0],["2026-08-12",3,107.64,1],["2026-08-24",5,261.7,1],["2026-08-28",0,9684.39,0],["2026-09-16",4,840,0],["2026-09-22",4,840,0],["2026-09-29",0,9684.39,0],["2026-10-09",3,355.56,1],["2026-10-12",5,2000.0,1],["2026-10-19",3,144.07,1],["2026-10-20",3,480,1],["2026-10-29",0,9684.39,0],["2026-11-02",3,130,1],["2026-11-03",4,840,0],["2026-11-04",6,480,0],["2026-11-04",6,480,0],["2026-11-04",6,480,0],["2026-11-04",6,480,0],["2026-11-04",6,480,0],["2026-11-04",6,480,0],["2026-11-12",6,480.2,0],["2026-11-27",0,9684.39,0],["2026-12-24",4,840,0],["2026-12-23",3,357.32,1],["2026-12-23",3,219.9,1],["2026-12-29",5,1188.02,1]];
+ if(!Array.isArray(D.acc))D.acc=[];if(!Array.isArray(D.tx))D.tx=[];
+ const BK=[[/الشعبي|\bBP\b/i,'البنك الشعبي'],[/العقاري|\bCIH\b/i,'القرض العقاري والسياحي'],[/المغربي للتجارة|\bBMCE\b/i,'البنك المغربي للتجارة الخارجية BMCE']];
+ const AC=BK.map(([re,n])=>{let i=D.acc.findIndex(a=>a.kind==='bank'&&re.test(a.n));if(i<0)i=D.acc.findIndex(a=>!a.kind&&re.test(a.b||''));if(i<0)i=D.acc.push({kind:'bank',n:n,b:'حساب بنكي',tag:'جاري',cur:'MAD',bal:0})-1;return i;});
+ const have={},key=(d,a,ac)=>d+'|'+Math.round(a*100)+'|'+ac;
+ D.tx.forEach(t=>{if(t.k==='in'){const k=key(t.d,t.a,t.ac);have[k]=(have[k]||0)+1;}});
+ const cat=n=>n==='الراتب'?'salary':'extra';
+ TY.forEach((n,i)=>{if(!D.opTypes.some(o=>String(o.name).trim()===n))D.opTypes.push({id:1300000000000+i,cat:cat(n),name:n,out:false,inn:true,prices:[]});});
+ ROWS.forEach((r,i)=>{const n=TY[r[1]],ac=AC[r[3]],k=key(r[0],r[2],ac);if(have[k]>0){have[k]--;return;}
+  D.tx.push({id:1310000000000+i,d:r[0],k:'in',cat:cat(n),a:r[2],v:r[2],ac:ac,nt:'',ot:n});});
+ D.imp1=true;persist();
+}
+/* السطر 599 من Classeur1.xlsx (راتب دجنبر 2026، ورد بدون يوم): يُدمج مرة واحدة */
+if(D.imp2!==true){
+ const ac=D.acc.findIndex(a=>/الشعبي|\bBP\b/i.test((a.kind==='bank'?a.n:a.b)||''));
+ if(ac>=0){
+  if(!D.tx.some(t=>t.k==='in'&&t.ac===ac&&t.cat==='salary'&&String(t.d).startsWith('2026-12')&&Math.round(t.a*100)===968439))
+   D.tx.push({id:1310000000597,d:'2026-12-29',k:'in',cat:'salary',a:9684.39,v:9684.39,ac:ac,nt:'',ot:'الراتب'});
+  D.imp2=true;persist();
+ }
+}
 const $=id=>sh.getElementById(id);
 const escH=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ACC_TYPES={'جاري':{l:'حساب جاري',n:'الحساب الجاري',c:'linear-gradient(135deg,#D6316C,#7a1a3e)'},'ادخار':{l:'حساب ادخار',n:'حساب الادخار',c:'linear-gradient(135deg,#2FA84F,#17703a)'},'بطاقة':{l:'بطاقة بنكية',n:'بطاقة بنكية',c:'linear-gradient(135deg,#3B82C4,#1d4f85)'},'كاش':{l:'نقداً',n:'نقداً',c:'linear-gradient(135deg,#B8862E,#7a5818)'},'رقمي':{l:'رقمي',n:'حساب رقمي',c:'linear-gradient(135deg,#7B5EC2,#3f2d73)'},'دين':{l:'قرض / دين',n:'قرض / دين',c:'linear-gradient(135deg,#555,#222)'}};
@@ -1959,7 +2014,20 @@ function accBrand(a){
  if(/cih|القرض العقاري|العقاري والسياحي|سي\s?آي?\s?إتش|سي\s?اش/.test(t))return 'CIH';
  return '';
 }
+/* الرمز اللاتيني المكتوب بعد اسم البنك */
+function accCode(a){
+ if(a.kind==='cash'||a.tag==='نقدي'||a.tag==='كاش')return '';
+ const m=String((a.kind==='bank'||a.kind==='digital'?a.n:a.b)||'').match(/[A-Za-z][A-Za-z0-9&.-]*/g);
+ return m?m[m.length-1].slice(0,8):'';
+}
+const ACC_COLORS={'#C99A00':'#FFF8C9,#FFE68A','#D63B3B':'#FFE1E1,#FFB4B4','#E07A1F':'#FFEBD6,#FFCF9E','#2E9E4F':'#E0F7E4,#B5E8C1','#12877A':'#DCF5F1,#A9E4DB','#2F6FD0':'#E3EFFF,#B4D3FF','#7B5EC2':'#F3ECFB,#DDD0F2','#C2306A':'#FDE6EF,#F9C2D7','#5A6472':'#EEF0F3,#D3D8DF'};
+function paintSwatches(id,sel){
+ const box=$(id);box.dataset.col=ACC_COLORS[sel]?sel:'';
+ box.innerHTML=['',...Object.keys(ACC_COLORS)].map(c=>`<button type="button" data-c="${c}" aria-pressed="${box.dataset.col===c}" aria-label="${c?'لون '+c:'لون تلقائي'}" style="background:${c||'transparent'}">${c?'':'تلقائي'}</button>`).join('');
+ box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)paintSwatches(id,b.dataset.c);};
+}
 function accTheme(a){
+ if(ACC_COLORS[a.col])return ['linear-gradient(135deg,'+ACC_COLORS[a.col]+')',a.col];
  const t=((a.n||'')+' '+(a.b||'')).toLowerCase();
  if(a.cur==='EUR')return ['linear-gradient(135deg,#E3EFFF,#B4D3FF)','#2F6FD0'];
  if(/الشعبي|شعبي|populaire|bcp/.test(t))return ['linear-gradient(135deg,#FFF8C9,#FFE68A)','#C99A00'];
@@ -1971,9 +2039,9 @@ function accBg(a){return accTheme(a)[0];}
 /* الحساب الافتراضي: العلامة محفوظة داخل الحساب نفسه فلا تتأثر بحذف حسابات أخرى */
 function defIdx(){const i=D.acc.findIndex(a=>a.def);return i>=0?i:Math.min(st.acc,D.acc.length-1);}
 function setDef(i,on){if(on)D.acc.forEach((a,j)=>{a.def=j===i;});else if(D.acc[i])D.acc[i].def=false;}
-function txRow(t,showAcc){
+function txRow(t){
  const c=CATS[t.cat],p=t.k=='in';
- return `<div class="tx" data-tx="${t.id}"><div class="ic" style="background:${c.c}22">${c.i}</div><div class="m"><b>${t.nt||(t.ot?escH(t.ot):c.n)}</b><span>${c.n}${t.ot&&t.nt?' · '+escH(t.ot):''} · ${t.d.slice(8)}/${String(+t.d.slice(5,7)).padStart(2,'0')}${showAcc&&D.acc[t.ac]?' · '+escH(D.acc[t.ac].n):''}</span></div><div class="a ${p?'pos':'neg'}">${p?'+':'−'}${fmt(t.a)}</div><button type="button" class="tx-edit" data-txedit="${t.id}" aria-label="تعديل أو حذف العملية" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`;
+ return `<div class="tx" data-tx="${t.id}"><div class="ic" style="background:${c.c}22">${c.i}</div><div class="m"><b>${escH(t.nt||t.ot||(p?'مدخول':'مصروف'))}</b><span>${t.ot&&t.nt?escH(t.ot)+' · ':''}<bdi>${t.d.split('-').reverse().join('/')}</bdi></span></div><div class="a ${p?'pos':'neg'}">${p?'+':'−'}${fmt(t.a)}</div><button type="button" class="tx-edit" data-txedit="${t.id}" aria-label="تعديل أو حذف العملية" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`;
 }
 
 function draw(){
@@ -2005,8 +2073,8 @@ function draw(){
   {const tot=r.assets-r.debt;
  $('accHero').innerHTML=`<small style="display:block">الرصيد الحالي</small><div class="big num" style="margin-bottom:0"><i>د.م</i><span>${tot<0?'−':''}${fmt(Math.abs(tot))}</span></div>`;}
  if(st.acc>=D.acc.length)st.acc=Math.max(0,D.acc.length-1);
- $('accs').innerHTML=D.acc.length?D.acc.map((a,i)=>{const th=accTheme(a),eur=a.cur==='EUR',cash=a.kind==='cash'||a.tag==='نقدي'||a.tag==='كاش',sym=eur?'€':'د.م',bn=a.kind==='bank'?a.n:(cash?'':a.b),br=accBrand(a),ini=br||(eur?'€':cash?'DH':((bn||a.n||'?').replace(/^ال/,'').trim().charAt(0).toUpperCase()));
- return `<div class="acc ${i==st.acc?'sel':''}" style="background:${th[0]};--ac:${th[1]}" data-i="${i}"><i class="acc-ghost${br.length>2?' long':''}">${br||sym}</i><div class="acc-top"><span class="acc-logo${br?' long':''}">${escH(ini)}</span><div class="acc-name"><small>${escH(a.b)}</small></div><button type="button" class="acc-edit" data-edit="${i}" aria-label="تعديل الحساب" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div><div class="acc-mid">${escH(a.n)}${a.def?' <span class="def-tag">★ افتراضي</span>':''}</div><div class="acc-bot"><div class="acc-amt"><span class="acc-lbl">الرصيد</span><b class="num bal">${a.bal<0?'−':''}${fmt(Math.abs(a.bal))} <small>${sym}</small></b>${eur?`<span class="acc-conv">≈ ${madV(a)<0?'−':''}${fmt(Math.abs(madV(a)))} د.م</span>`:''}</div>${cash?`<span class="acc-coin">${sym}</span>`:'<span class="acc-chip"></span>'}</div></div>`}).join(''):'<p class="ins">لا توجد حسابات بعد. اضغط + لإضافة أول حساب.</p>';
+ $('accs').innerHTML=D.acc.length?D.acc.map((a,i)=>{const th=accTheme(a),eur=a.cur==='EUR',cash=a.kind==='cash'||a.tag==='نقدي'||a.tag==='كاش',sym=eur?'€':'د.م',bn=a.kind==='bank'?a.n:(cash?'':a.b),br=accBrand(a)||accCode(a),ini=br||(eur?'€':cash?'DH':((bn||a.n||'?').replace(/^ال/,'').trim().charAt(0).toUpperCase()));
+ return `<div class="acc ${i==st.acc?'sel':''}" style="background:${th[0]};--ac:${th[1]}" data-i="${i}"><i class="acc-ghost${br.length>4?' long xl':br.length>2?' long':''}">${br||sym}</i><div class="acc-top"><span class="acc-logo${br.length>4?' long xl':br?' long':''}">${escH(ini)}</span><div class="acc-name"><small>${escH(a.b)}</small></div><button type="button" class="acc-edit" data-edit="${i}" aria-label="تعديل الحساب" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div><div class="acc-mid">${escH(a.n)}${a.def?' <span class="def-tag">★ افتراضي</span>':''}</div><div class="acc-bot"><div class="acc-amt"><span class="acc-lbl">الرصيد</span><b class="num bal">${a.bal<0?'−':''}${fmt(Math.abs(a.bal))} <small>${sym}</small></b>${eur?`<span class="acc-conv">≈ ${madV(a)<0?'−':''}${fmt(Math.abs(madV(a)))} د.م</span>`:''}</div>${cash?`<span class="acc-coin">${sym}</span>`:'<span class="acc-chip"></span>'}</div></div>`}).join(''):'<p class="ins">لا توجد حسابات بعد. اضغط + لإضافة أول حساب.</p>';
   $('accT').textContent=D.acc.length?'عمليات: '+D.acc[st.acc].n:'عمليات الحساب';
  const at=D.tx.filter(t=>t.ac==st.acc).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
  $('accTx').innerHTML=at.length?at.slice(0,12).map(t=>txRow(t)).join(''):(D.acc.length?'<p class="ins">لا توجد عمليات لهذا الحساب بعد.</p>':'');
@@ -2015,14 +2083,14 @@ function draw(){
  const fl=[['all','الكل'],['in','المداخيل'],['out','المصاريف']];
  $('flt').innerHTML=fl.map(f=>`<button class="chip ${st.flt==f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('');
  const list=r.T.filter(t=>st.flt=='all'||t.k==st.flt).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
- $('txs').innerHTML=list.length?list.map(t=>txRow(t,true)).join(''):'<p class="ins">لا توجد عمليات '+(st.period==='all'?'بعد':'في هذا الشهر')+'. اضغط + لإضافة أول عملية.</p>';
+ $('txs').innerHTML=list.length?list.map(t=>txRow(t)).join(''):'<p class="ins">لا توجد عمليات '+(st.period==='all'?'بعد':'في هذا الشهر')+'. اضغط + لإضافة أول عملية.</p>';
 }
 
 function setTab(t,fromBack){
  if(!fromBack && t!==st.tab){ window.__navLayer(); (st.trail=st.trail||[]).push(st.tab); if(st.trail.length>30) st.trail.shift(); }
  st.tab=t;{const tp=sh.querySelector('.top');if(tp)tp.style.display=(t==='acc'||t==='set')?'none':'';}sh.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id=='v-'+t));
  sh.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
- $('fab').classList.toggle('inbar',t==='acc');$('fab').setAttribute('aria-label',t==='acc'?'إضافة حساب':'إضافة عملية');
+ $('fab').classList.toggle('inbar',t==='acc');
  {const ph=document.getElementById('phone'); if(ph) ph.scrollTop=0;}
 }
 sh.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
@@ -2142,7 +2210,7 @@ function statsOps(kind){
 function statsOpList(kind,total){
   const row=(key,ic,n,info,v)=>'<button type="button" class="stw-row stw-op'+(stS.op===key?' on':'')+'" data-op="'+escH(key)+'" aria-pressed="'+(stS.op===key)+'"><span class="stw-ic">'+ic+'</span><span class="stw-n">'+n+'<small>'+info+'</small></span><b class="num stw-a">'+fmtA(v)+' د.م</b></button>';
   return '<div class="stw-list" style="--sel:'+(kind==='in'?'#2FA84F':'#E0443A')+'">'+statsOps(kind).map(o=>{const c=CATS[o.cat]||{n:'—',i:'🏷️'};
-      const info=escH(c.n)+' · عدد العمليات: '+o.c+(o.c?' · النسبة: '+(total?Math.round(o.v/total*100):0)+'% · آخر عملية: <bdi>'+o.last.split('-').reverse().join('/')+'</bdi>':'');
+      const info='عدد العمليات: '+o.c+(o.c?' · النسبة: '+(total?Math.round(o.v/total*100):0)+'% · آخر عملية: <bdi>'+o.last.split('-').reverse().join('/')+'</bdi>':'');
       return row(o.key,c.i,escH(o.n),info,o.v);}).join('')+'</div>';
 }
 function statsNetList(){
@@ -2177,7 +2245,8 @@ $('statsWin').onclick=e=>{
   if(b.dataset.tab){ stS.tab=b.dataset.tab; stS.op=''; stS.menu=false; renderStats(); return; }
   if(b.dataset.op!==undefined){ stS.op=stS.op===b.dataset.op?'':b.dataset.op; stS.menu=false; renderStats(); const w=$('statsWin').querySelector('.stw-body'); if(w) w.scrollTop=0; }
 };
-function openStats(){ stS={y:st.y,m:st.m,p:'all',tab:'in',menu:false,op:''}; renderStats(); $('statsBg').classList.add('open'); const b=$('statsWin').querySelector('.stw-body'); if(b) b.scrollTop=0; }
+function openStats(){ stS={y:st.y,m:st.m,p:'all',tab:'in',menu:false,op:''}; renderStats(); $('statsBg').classList.add('open'); const b=$('statsWin').querySelector('.stw-body'); if(b) b.scrollTop=0; $('statsBg').style.bottom=sh.querySelector('.tabs').offsetHeight+'px'; }
+sh.querySelectorAll('.tabs button,#fab').forEach(b=>b.addEventListener('click',()=>$('statsBg').classList.remove('open')));
 {const sc=sh.querySelector('.score'); if(sc){ sc.style.cursor='pointer'; sc.setAttribute('role','button'); sc.setAttribute('aria-label','عرض إحصائيات الفئات'); sc.onclick=openStats; }}
 bindWheelPress(sh,$('pm'),()=>({items:AR,index:st.m,onPick:i=>{st.m=i;st.period='month';draw();}}),()=>{st.period='month';draw();});
 bindWheelPress(sh,$('py'),()=>{const ys=wheelYearList(st.y);return {items:ys,index:ys.indexOf(st.y),onPick:i=>{st.y=ys[i];if(st.period==='day')st.period='month';draw();}};},()=>{st.period='year';draw();});
@@ -2200,6 +2269,7 @@ function openAccSheet(i){
  $('accSave').textContent=a?'حفظ التعديلات':'حفظ الحساب';
  $('accDel').style.display=a?'block':'none';
   $('accDef').checked=!!(a&&a.def);
+ paintSwatches('accColors',a&&a.col);
  accBalLabel();$('accBg').classList.add('open');
  setTimeout(()=>$('accBank').focus(),50);
 }
@@ -2220,6 +2290,7 @@ $('accSave').onclick=()=>{
   D.acc.push({n:T.n,b:bank,bal:v,c:T.c,tag:type});
   st.acc=D.acc.length-1;showToast('تمت إضافة الحساب');
  }
+ D.acc[accEdit>=0?accEdit:D.acc.length-1].col=$('accColors').dataset.col;
  setDef(accEdit>=0?accEdit:D.acc.length-1,$('accDef').checked);
   persist();$('accBg').classList.remove('open');draw();
 };
@@ -2248,7 +2319,7 @@ function acc2Sync(){
  $('acc2BankW').style.display=cash?'none':'block';
  const dig=$('acc2Kind').value==='digital';
  $('acc2BankW').querySelector('label').textContent=dig?'اسم الحساب الرقمي':'اسم البنك';
- $('acc2Bank').placeholder=dig?'مثال: PayPal أو محفظة إلكترونية':'مثال: التجاري وفا بنك';
+ $('acc2Bank').placeholder=dig?'مثال: PayPal أو محفظة إلكترونية':'مثال: التجاري وفا بنك AWB';
  $('acc2CurW').style.display=cash?'block':'none';
  const eur=cash&&$('acc2Cur').value==='EUR';
  $('acc2RateW').style.display=eur?'block':'none';
@@ -2266,6 +2337,7 @@ function openAcc2(i){
  $('acc2Save').textContent=a?'حفظ التعديلات':'حفظ الحساب';
  $('acc2Del').style.display=a?'block':'none';
   $('acc2Def').checked=!!(a&&a.def);
+ paintSwatches('acc2Colors',a&&a.col);
  acc2Sync();$('acc2Bg').classList.add('open');
 }
 $('openAcc2').onclick=()=>openAcc2();
@@ -2283,6 +2355,7 @@ $('acc2Save').onclick=()=>{
             :{kind:kind,tag:kind==='digital'?'رقمي':'بنكي',n:bank,b:kind==='digital'?'حساب رقمي':'حساب بنكي',c:ACC2_BANK_C,cur:'MAD',rate:0,bal:v};
  if(acc2Edit>=0){Object.assign(D.acc[acc2Edit],o);showToast('تم تعديل الحساب');}
  else{D.acc.push(o);st.acc=D.acc.length-1;showToast('تمت إضافة الحساب');}
+ D.acc[acc2Edit>=0?acc2Edit:D.acc.length-1].col=$('acc2Colors').dataset.col;
  setDef(acc2Edit>=0?acc2Edit:D.acc.length-1,$('acc2Def').checked);
   persist();$('acc2Bg').classList.remove('open');draw();
 };
@@ -2355,7 +2428,7 @@ new MutationObserver(()=>{
 }).observe($('fillBg'),{attributes:true,attributeFilter:['class']});
 function setKind(k){st.kind=k;$('bo').className=k=='out'?'on out':'';$('bi').className=k=='in'?'on inn':'';fillOps()}
 $('bo').onclick=()=>setKind('out');$('bi').onclick=()=>setKind('in');
-$('fab').onclick=()=>{if(st.tab==='acc'){openAcc2();return}$('ac').innerHTML=!D.acc.length?'<option value="">لا توجد حسابات — أضفها من تبويب الحسابات</option>':D.acc.map((a,i)=>`<option value="${i}" ${i===defIdx()?'selected':''}>${escH(a.kind?a.n:a.n+' — '+a.b)}${a.def?' ★':''}</option>`).join('');amAuto=null;$('am').value='';setKind('out');$('bg').classList.add('open')};
+$('fab').onclick=()=>{$('ac').innerHTML=!D.acc.length?'<option value="">لا توجد حسابات — أضفها من الإعدادات ← الإضافات</option>':D.acc.map((a,i)=>`<option value="${i}" ${i===defIdx()?'selected':''}>${escH(a.kind?a.n:a.n+' — '+a.b)}${a.def?' ★':''}</option>`).join('');amAuto=null;$('am').value='';setKind('out');$('bg').classList.add('open')};
 $('bg').onclick=e=>{if(e.target.id=='bg')$('bg').classList.remove('open')};
 $('sv').onclick=()=>{
  const a=parseFloat($('am').value);
@@ -2436,7 +2509,7 @@ const fmtAmt=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:2}).replace(/
 let fillEdit=null;
 function fillDefaults(){const c=CATS[$('fillCat').value],isIn=!!c&&c.t==='in';$('fillOut').checked=!isIn;$('fillIn').checked=isIn;}
 function fillReset(){fillEdit=null;$('fillName').value='';$('fillAmt').value='';$('fillAdd').textContent='إضافة';$('fillCancel').style.display='none';fillDefaults();}
-function fillCatOptions(sel){$('fillCat').innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k].i} ${CATS[k].n}</option>`).join('');if(sel&&CATS[sel])$('fillCat').value=sel;}
+function fillCatOptions(sel){$('fillCat').innerHTML=Object.keys(CATS).filter(k=>!CATS[k].del).map(k=>`<option value="${k}">${CATS[k].i} ${CATS[k].n}</option>`).join('');if(sel&&CATS[sel])$('fillCat').value=sel;}
 function fillList(){
  const L=D.opTypes.filter(o=>o.cat===$('fillCat').value),td=todayStr();
  $('fillList').innerHTML=L.length?L.map(o=>{const p=opAmt(o,td);return `<div class="op-row"><div class="op-name">${escH(o.name)}${p>0?`<span class="op-amt"><bdi>${fmtAmt(p)}</bdi> د.م</span>`:''}</div><div class="op-tags">${o.out?'<span class="op-tag out">مصروف</span>':''}${o.inn?'<span class="op-tag inn">دخل</span>':''}</div><button type="button" class="op-edit" data-edit="${o.id}" aria-label="تعديل" title="تعديل">✎</button><button type="button" class="op-del" data-del="${o.id}" aria-label="حذف">×</button></div>`;}).join(''):'<p class="op-empty">لا توجد أنواع عمليات لهذه الفئة بعد.</p>';
@@ -2490,7 +2563,7 @@ let catEditKey=null,catColor=CAT_COLORS[0];
 const cleanTxt=v=>String(v==null?'':v).replace(/[<>&]/g,'').trim();
 function paintColors(){$('catColors').innerHTML=CAT_COLORS.map(c=>`<button type="button" class="sw${c===catColor?' on':''}" data-c="${c}" style="background:${c}" aria-label="لون"></button>`).join('');}
 function catCeilVis(){const t=catEditKey?CATS[catEditKey].t:$('catType').value;$('catCeilBox').style.display=(t==='need'||t==='want')?'block':'none';}
-function openCatSheet(key){
+function openCatSheet(key,asEnv){
  catEditKey=(key&&CATS[key])?key:null;const c=catEditKey?CATS[catEditKey]:null;
  $('catTitle').textContent=c?'تعديل الفئة':'إضافة فئة';
  const env=!!c&&(c.t==='need'||c.t==='want');
@@ -2498,7 +2571,10 @@ function openCatSheet(key){
  $('catName').value=c?c.n:'';$('catIcon').value=c?c.i:'🏷️';
  catColor=c?c.c:CAT_COLORS[0];paintColors();
  $('catType').value=c?c.t:'need';
- $('catStyleBox').style.display=c?'none':'block';
+ $('catStyleBox').style.display=c&&!asEnv?'none':'block';
+ $('catTypeBox').style.display=c?'none':'block';
+ [...$('catType').options].forEach(o=>{o.hidden=o.disabled=!!asEnv&&(o.value==='sav'||o.value==='in');});
+ if(asEnv)$('catTitle').textContent=c?'تعديل الظرف':'إضافة ظرف';
  $('catCeil').value=c&&c.b?c.b:'';
  catCeilVis();$('catBg').classList.add('open');
  setTimeout(()=>$('catName').focus(),50);
@@ -2527,8 +2603,26 @@ $('catOpList').onclick=e=>{
  const b=e.target.closest('[data-del]');if(!b)return;
  D.opTypes=D.opTypes.filter(x=>String(x.id)!==b.dataset.del);persist();catOpRender();showToast('تم حذف النوع');
 };
-$('catNew').onclick=()=>openCatSheet(null);
-$('catEdit').onclick=()=>openCatSheet($('fillCat').value);
+function envList(){
+ $('envList').innerHTML=Object.keys(CATS).filter(k=>!CATS[k].del&&(CATS[k].t==='need'||CATS[k].t==='want')).map(k=>{const c=CATS[k];return `<div class="op-row"><div class="op-name">${c.i} ${escH(c.n)}<span class="op-amt">${c.b?'السقف: <bdi>'+fmt(c.b)+'</bdi> د.م':'دون سقف'}</span></div><button type="button" class="op-edit" data-env="${k}" aria-label="تعديل الظرف وسقفه" title="تعديل">✎</button><button type="button" class="op-del" data-envdel="${k}" aria-label="حذف الظرف" title="حذف">🗑</button></div>`;}).join('');
+}
+$('openEnv').onclick=()=>{envList();$('envBg').classList.add('open');};
+function envDelete(k){
+ const c=CATS[k],bg=document.createElement('div');bg.className='sheet-bg open';
+ bg.innerHTML=`<div class="sheet"><h3>حذف الظرف</h3><p class="op-note">هل تريد حذف ظرف «${escH(c.n)}» وأنواع العمليات المرتبطة به؟ تبقى العمليات السابقة محفوظة.</p><button type="button" class="go" data-yes>حذف</button><button type="button" class="go sec" data-no>إلغاء</button></div>`;
+ $('envBg').after(bg);
+ bg.onclick=e=>{
+  if(e.target.closest('[data-yes]')){
+   c.del=true;delete c.b;D.delCats.push(k);if(D.ceilings)delete D.ceilings[k];
+   D.opTypes=D.opTypes.filter(o=>o.cat!==k);persist();envList();draw();showToast('تم حذف الظرف');
+  }else if(e.target!==bg&&!e.target.closest('[data-no]'))return;
+  bg.remove();
+ };
+}
+$('envList').onclick=e=>{const d=e.target.closest('[data-envdel]');if(d){envDelete(d.dataset.envdel);return;}const b=e.target.closest('[data-env]');if(b)openCatSheet(b.dataset.env,true);};
+$('envNew').onclick=()=>openCatSheet(null,true);
+$('envClose').onclick=()=>$('envBg').classList.remove('open');
+$('envBg').onclick=e=>{if(e.target.id==='envBg')$('envBg').classList.remove('open');};
 $('catType').onchange=catCeilVis;
 $('catColors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;catColor=b.dataset.c;paintColors();};
 $('catClose').onclick=()=>$('catBg').classList.remove('open');
@@ -2536,7 +2630,7 @@ $('catBg').onclick=e=>{if(e.target.id==='catBg')$('catBg').classList.remove('ope
 $('catSave').onclick=()=>{
  const n=cleanTxt($('catName').value),ic=cleanTxt($('catIcon').value)||'🏷️';
  if(!n){$('catName').focus();showToast('أدخل اسم الفئة');return;}
- if(Object.keys(CATS).some(k=>k!==catEditKey&&CATS[k].n===n)){showToast('توجد فئة بنفس الاسم');return;}
+ if(Object.keys(CATS).some(k=>k!==catEditKey&&!CATS[k].del&&CATS[k].n===n)){showToast('توجد فئة بنفس الاسم');return;}
  const old=catEditKey&&CATS[catEditKey].t,t=old||$('catType').value;
  const raw=$('catCeil').value.trim(),b=raw===''?0:parseFloat(raw);
  if(isNaN(b)||b<0){$('catCeil').focus();showToast('أدخل سقفاً صالحاً');return;}
@@ -2552,7 +2646,7 @@ $('catSave').onclick=()=>{
  }
  if((t==='need'||t==='want')&&b>0){CATS[key].b=Math.round(b);D.ceilings=D.ceilings||{};D.ceilings[key]=CATS[key].b;}
  persist();$('catBg').classList.remove('open');
- fillCatOptions(key);fillReset();fillList();draw();
+ fillCatOptions(key);fillReset();fillList();envList();draw();
  showToast(catEditKey?'تم تعديل الفئة':'تمت إضافة الفئة «'+n+'»');
 };
 $('fillClose').onclick=()=>$('fillBg').classList.remove('open');
