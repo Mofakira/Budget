@@ -1873,13 +1873,13 @@ const BGT_HTML = `<div class="app">
   <button class="go sec" id="fillClose">إغلاق</button>
 </div></div><div class="sheet-bg" id="envBg"><div class="sheet"><h3>الأظرفة</h3><div id="envList"></div><button type="button" class="go" id="envNew">＋ ظرف جديد</button><h3 style="margin-top:22px">الفئات</h3><div id="catList"></div><button type="button" class="go" id="catNew">＋ فئة جديدة</button><button type="button" class="go sec" id="envClose">إغلاق</button></div></div><div class="sheet-bg" id="catBg"><div class="sheet">
   <h3 id="catTitle">إضافة فئة</h3>
-  <label>اسم الفئة</label><input class="f" id="catName" maxlength="30" placeholder="مثال: الرياضة">
-  <div id="catStyleBox"><label>الأيقونة (إيموجي)</label><input class="f" id="catIcon" maxlength="8" placeholder="🏷️">
+  <label>اسم الفئة</label><input class="f" id="catName" maxlength="30" placeholder="مثال: ⚽ الرياضة (الأيقونة اختيارية)">
+  <div id="catStyleBox">
   <label>اللون</label><div class="sw-row" id="catColors"></div>
   <div id="catTypeBox"><label>نوع الفئة</label><select id="catType"><option value="need">مصروف — أساسيات</option><option value="want">مصروف — كماليات</option><option value="sav">مصروف — ادخار</option><option value="in">دخل</option></select></div>
   </div>
   <div id="catCeilBox"><label>السقف الشهري (د.م) — اختياري</label><input class="f" id="catCeil" type="number" inputmode="decimal" min="0" placeholder="0"></div>
-  <div id="catOps" style="display:none"><label>أنواع العمليات المرتبطة بالظرف</label><div id="catOpList"></div>
+  <div id="catOps" style="display:none"><label id="catOpsLbl">أنواع العمليات المرتبطة بالظرف</label><div id="catOpList"></div>
   <label for="catOpName">نوع العملية</label>
   <input class="f" id="catOpName" maxlength="40" placeholder="مثال: فاتورة الكهرباء">
   <label for="catOpAmt">المبلغ الافتراضي (د.م) — اختياري</label>
@@ -1964,9 +1964,12 @@ if(!Array.isArray(D.customCats))D.customCats=[];
 if(!D.catOv||typeof D.catOv!=='object')D.catOv={};
 D.customCats.forEach(c=>{if(c&&c.id&&c.n&&!CATS[c.id])CATS[c.id]={n:c.n,i:c.i||'🏷️',c:c.c||'#D6316C',t:c.t||'need'};});
 Object.keys(D.catOv).forEach(k=>{if(CATS[k]){const o=D.catOv[k]||{};if(o.n)CATS[k].n=o.n;if(o.i)CATS[k].i=o.i;if(o.c)CATS[k].c=o.c;if(o.t)CATS[k].t=o.t;}});
-if(D.ceilings && typeof D.ceilings==='object'){Object.keys(D.ceilings).forEach(k=>{if(CATS[k]&&typeof D.ceilings[k]==='number'&&D.ceilings[k]>0)CATS[k].b=D.ceilings[k];});}
+if(D.ceilings && typeof D.ceilings==='object'){Object.keys(D.ceilings).forEach(k=>{if(CATS[k]&&typeof D.ceilings[k]==='number'&&D.ceilings[k]>=0)CATS[k].b=D.ceilings[k];});}
 if(!Array.isArray(D.delCats))D.delCats=[];
 D.delCats.forEach(k=>{if(CATS[k]){CATS[k].del=true;delete CATS[k].b;}});
+Object.keys(CATS).forEach(k=>{CATS[k].i='';});
+/* أيقونة دائرة العملية: الإيموجي المكتوب في أول الاسم، وإلا نقطة بلون الفئة */
+const catMark=c=>{const m=String(c.n||'').match(/^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/u);return m?m[0]:`<span style="width:12px;height:12px;border-radius:50%;background:${c.c}"></span>`;};
 function applyCatOrder(){const o=D.catOrder;if(!Array.isArray(o))return;[...o.filter(k=>CATS[k]),...Object.keys(CATS).filter(k=>!o.includes(k))].forEach(k=>{const v=CATS[k];delete CATS[k];CATS[k]=v;});}
 applyCatOrder();
 const persist=()=>{try{storageSet('budget:data',JSON.stringify(D),false).catch(()=>{});}catch(e){}};
@@ -2059,7 +2062,7 @@ function defIdx(){const i=D.acc.findIndex(a=>a.def);return i>=0?i:Math.min(st.ac
 function setDef(i,on){if(on)D.acc.forEach((a,j)=>{a.def=j===i;});else if(D.acc[i])D.acc[i].def=false;}
 function txRow(t){
  const c=CATS[t.cat],p=t.k=='in';
- return `<div class="tx" data-tx="${t.id}"><div class="ic" style="background:${c.c}22">${c.i}</div><div class="m"><b>${escH(t.nt||t.ot||(p?'مدخول':'مصروف'))}</b><span>${t.ot&&t.nt?escH(t.ot)+' · ':''}<bdi>${t.d.split('-').reverse().join('/')}</bdi></span></div><div class="a ${p?'pos':'neg'}">${p?'+':'−'}${fmt(t.a)}</div><button type="button" class="tx-edit" data-txedit="${t.id}" aria-label="تعديل أو حذف العملية" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`;
+ return `<div class="tx" data-tx="${t.id}"><div class="ic" style="background:${c.c}22">${catMark(c)}</div><div class="m"><b>${escH(t.nt||t.ot||(p?'مدخول':'مصروف'))}</b><span>${t.ot&&t.nt?escH(t.ot)+' · ':''}<bdi>${t.d.split('-').reverse().join('/')}</bdi></span></div><div class="a ${p?'pos':'neg'}">${p?'+':'−'}${fmt(t.a)}</div><button type="button" class="tx-edit" data-txedit="${t.id}" aria-label="تعديل أو حذف العملية" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`;
 }
 
 function draw(){
@@ -2126,18 +2129,18 @@ window.__bgtBack=function(){
   return false;
 };
 function openCeilSheet(pre){
-  const opts=Object.keys(CATS).filter(k=>CATS[k].b&&CATS[k].t!='sav');
+  const opts=Object.keys(CATS).filter(k=>!CATS[k].del&&(CATS[k].t==='need'||CATS[k].t==='want'));
   $('ceilCat').innerHTML=opts.map(k=>`<option value="${k}">${CATS[k].i} ${CATS[k].n}</option>`).join('');
   const first=(typeof pre==='string'&&opts.includes(pre))?pre:opts[0];
-  if(first){ $('ceilCat').value=first; $('ceilVal').value=n2(CATS[first].b); }
+  if(first){ $('ceilCat').value=first; $('ceilVal').value=CATS[first].b===0?'0':n2(CATS[first].b); }
   $('ceilBg').classList.add('open');
 }
-$('ceilCat').onchange=()=>{const k=$('ceilCat').value; if(k&&CATS[k]) $('ceilVal').value=n2(CATS[k].b);};
+$('ceilCat').onchange=()=>{const k=$('ceilCat').value; if(k&&CATS[k]) $('ceilVal').value=CATS[k].b===0?'0':n2(CATS[k].b);};
 $('openCeil').onclick=()=>openCeilSheet();
 $('env').onclick=e=>{const b=e.target.closest('.e-edit');if(b&&b.dataset.ceil)openCatSheet(b.dataset.ceil);};
 $('saveCeil').onclick=()=>{
   const k=$('ceilCat').value; const v=parseFloat($('ceilVal').value);
-  if(!k||!(v>0)){ $('ceilVal').focus(); showToast('أدخل سقفاً صالحاً أكبر من صفر'); return; }
+  if(!k||!(v>=0)){ $('ceilVal').focus(); showToast('أدخل سقفاً صالحاً (صفر أو أكثر)'); return; }
   CATS[k].b=Math.round(v);
   D.ceilings=D.ceilings||{}; D.ceilings[k]=CATS[k].b; persist();
   $('ceilBg').classList.remove('open'); draw(); showToast('تم تحديث سقف «'+CATS[k].n+'»');
@@ -2593,8 +2596,8 @@ function openCatSheet(key,asEnv){
  catEditKey=(key&&CATS[key])?key:null;const c=catEditKey?CATS[catEditKey]:null;
  $('catTitle').textContent=c?'تعديل الفئة':'إضافة فئة';
  const env=!!c&&(c.t==='need'||c.t==='want');
- $('catOps').style.display=env?'block':'none';$('catOpName').value='';$('catOpAmt').value='';if(env)catOpRender();
- $('catName').value=c?c.n:'';$('catIcon').value=c?c.i:'🏷️';
+ $('catOps').style.display=c?'block':'none';$('catOpsLbl').textContent='أنواع العمليات المرتبطة '+(env?'بالظرف':'بالفئة');$('catOpName').value='';$('catOpAmt').value='';if(c)catOpRender();
+ $('catName').value=c?c.n:'';
  catColor=c?c.c:CAT_COLORS[Object.keys(CATS).length%CAT_COLORS.length];paintColors();
  $('catType').value=c?c.t:'need';
  const envForm=!!asEnv&&(!c||env);
@@ -2602,7 +2605,7 @@ function openCatSheet(key,asEnv){
  $('catTypeBox').style.display=c||asEnv?'none':'block';
  [...$('catType').options].forEach(o=>{o.hidden=o.disabled=!!asEnv&&(o.value==='sav'||o.value==='in');});
  if(asEnv)$('catTitle').textContent=c?'تعديل الظرف':'إضافة ظرف';
- $('catCeil').value=n2(c&&c.b);
+ $('catCeil').value=c&&c.b===0?'0':n2(c&&c.b);
  catCeilVis();$('catBg').classList.add('open');
  setTimeout(()=>$('catName').focus(),50);
 }
@@ -2616,7 +2619,7 @@ $('catOpAdd').onclick=()=>{
  if(!name){$('catOpName').focus();showToast('أدخل نوع العملية');return;}
  if(isNaN(amt)||amt<0){$('catOpAmt').focus();showToast('أدخل مبلغاً صالحاً');return;}
  if(opTaken(name)){showToast('هذا النوع مضاف مسبقاً');return;}
- const o={id:Date.now(),cat:catEditKey,name:name,out:true,inn:false,prices:[]};
+ const o={id:Date.now(),cat:catEditKey,name:name,out:CATS[catEditKey].t!=='in',inn:CATS[catEditKey].t==='in',prices:[]};
  setOpAmt(o,amt,todayStr());D.opTypes.push(o);persist();
  $('catOpName').value='';$('catOpAmt').value='';catOpRender();showToast('تمت إضافة «'+name+'»');
 };
@@ -2666,7 +2669,7 @@ $('catColors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat
 $('catClose').onclick=()=>$('catBg').classList.remove('open');
 $('catBg').onclick=e=>{if(e.target.id==='catBg')$('catBg').classList.remove('open');};
 $('catSave').onclick=()=>{
- const n=cleanTxt($('catName').value),ic=cleanTxt($('catIcon').value)||'🏷️';
+ const n=cleanTxt($('catName').value),ic='';
  if(!n){$('catName').focus();showToast('أدخل اسم الفئة');return;}
  if(Object.keys(CATS).some(k=>k!==catEditKey&&!CATS[k].del&&CATS[k].n===n)){showToast('توجد فئة بنفس الاسم');return;}
  const old=catEditKey&&CATS[catEditKey].t,t=old||$('catType').value;
@@ -2682,7 +2685,7 @@ $('catSave').onclick=()=>{
   const cc=D.customCats.find(x=>x.id===key);
   if(cc){cc.n=n;cc.i=ic;cc.c=catColor;cc.t=t;}else{D.catOv[key]={n:n,i:ic,c:catColor,t:t};}
  }
- if((t==='need'||t==='want')&&b>0){CATS[key].b=Math.round(b);D.ceilings=D.ceilings||{};D.ceilings[key]=CATS[key].b;}
+ if(t==='need'||t==='want'){CATS[key].b=Math.round(b);D.ceilings=D.ceilings||{};D.ceilings[key]=CATS[key].b;}
  persist();$('catBg').classList.remove('open');
  fillCatOptions(key);fillReset();fillList();envList();draw();
  {const w=(t==='need'||t==='want')?'الظرف':'الفئة';showToast(catEditKey?'تم تعديل '+w:'تمت إضافة '+w+' «'+n+'»');}
