@@ -275,7 +275,7 @@ button.sy-row:active{background:rgba(214,49,108,.06)}
 .sy-msg{min-height:18px;margin-top:6px;font-size:12.5px;font-weight:700;color:#D6316C}
 .sy-actions{display:flex;gap:10px;margin-top:4px}
 .sy-save,.sy-cancel{flex:1;padding:13px;border-radius:15px;border:0;font:800 14.5px 'Tajawal',sans-serif;cursor:pointer;transition:transform .15s ease}
-.sy-save{color:#fff;background:linear-gradient(135deg,var(--rose),#f28c28);box-shadow:0 8px 18px var(--rose-glow)}
+.sy-save{color:#fff;background:var(--rose);border-radius:16px}
 .sy-cancel{background:var(--cream);color:var(--muted);border:1.5px solid var(--line)}
 .sy-save:active,.sy-cancel:active{transform:scale(.97)}
 .sy-go{background:var(--rose);box-shadow:none;border-radius:16px;padding:14px;font-size:16px}
@@ -287,7 +287,8 @@ body.dark-mode .sy-in,body.dark-mode .sy-cancel{background:rgba(255,255,255,.06)
 body.dark-mode .sy-msg{color:#FF6FA3}
 
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta name="theme-color" content="#F7F1E7"><meta name="msapplication-navbutton-color" content="#F7F1E7"></head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta name="theme-color" content="#F7F1E7"><meta name="msapplication-navbutton-color" content="#F7F1E7"><style>#syUserForm [hidden]{display:none!important}#syUserForm [data-part]{display:flex;flex-direction:column;gap:6px}#syUserForm .sy-save{flex:none;width:100%;margin-top:8px}</style>
+</head>
 <body class="">
 <script>
 (function(){try{var d=localStorage.getItem('exam-app-dark-mode');if(d==='1'||d==='0'){var on=d==='1';document.documentElement.classList.toggle('dark-mode',on);document.body.classList.toggle('dark-mode',on);if(window.__syncSystemBars)window.__syncSystemBars(on);}}catch(e){}})();
@@ -300,8 +301,8 @@ body.dark-mode .sy-msg{color:#FF6FA3}
       <p>سجّل الدخول للمتابعة</p>
     </div>
     <form id="smartAuthForm" autocomplete="off">
-      <div class="smart-auth-group"><label for="smartAuthUser">اسم المستخدم</label><input id="smartAuthUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-      <div class="smart-auth-group"><label for="smartAuthPin">القن السري</label><input id="smartAuthPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••"></div>
+      <div class="smart-auth-group"><label for="smartAuthUser">اسم المستخدم</label><input id="smartAuthUser" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+      <div class="smart-auth-group"><label for="smartAuthPin">القن السري</label><input id="smartAuthPin" type="password" autocomplete="current-password" placeholder="القن السري"></div>
       <button class="smart-auth-btn" type="submit">دخول</button>
       <button class="smart-auth-bio-btn" id="smartAuthBioBtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"></path><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M8.65 22c.21-.66.45-1.32.57-2"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M21.8 16c.2-2 .131-5.354 0-6"></path><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"></path></svg>الدخول بالبصمة</button>
       <div class="smart-auth-msg" id="smartAuthMsg" role="alert"></div>
@@ -1054,7 +1055,7 @@ const xlsNorm = s => String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase
 const xlsP2 = n => String(n).padStart(2,'0');
 const r2 = n => Math.round((+n||0)*100)/100;
 /* أثر العملية على رصيد حسابها: الدخل + والمصروف − (مع تحويل الدرهم إلى الأورو). t.v = المبلغ المطبق فعلاً */
-const BAL_FROM='2026-12-31';
+const BAL_FROM='2027-01-01';
 function applyTxBal(D,t,dir){
   const ac = D.acc[t.ac]; if(!ac) return;
   if(dir>0) t.v = (ac.cur==='EUR' && +ac.rate>0) ? r2(t.a/ac.rate) : r2(t.a);
@@ -1178,6 +1179,104 @@ function xlsMerge(D, rows){
 }
 
 /* ---------------- الإعدادات: المظهر + النسخ الاحتياطي ---------------- */
+/* ---------------- المفكرة والرزنامة ---------------- */
+const NB_KEY='budget:notes';
+const nbEsc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function nbLoad(){ let d={}; try{ d=JSON.parse(await storageGet(NB_KEY,false))||{}; }catch(e){} return {notes:Array.isArray(d.notes)?d.notes:[], events:Array.isArray(d.events)?d.events:[]}; }
+const nbSave=d=>storageSet(NB_KEY,JSON.stringify(d),false);
+async function openNotebook(tab){
+  const D=await nbLoad(); let edit=null;
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:90;background:var(--cream);color:var(--ink);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px))';
+  document.body.appendChild(ov);
+  const draw=()=>{
+    const isN=tab==='notes', list=isN?D.notes:D.events.slice().sort((a,b)=>a.at.localeCompare(b.at)), cur=list.find(x=>x.id===edit)||{};
+    const tb=(k,l)=>'<button type="button" class="sy-cancel" data-tab="'+k+'" style="'+(tab===k?'background:var(--rose);color:#fff':'')+'">'+l+'</button>';
+    ov.innerHTML='<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:10px">'
+     +'<div class="topbar" style="padding:0"><button type="button" class="back" data-x="1" aria-label="رجوع">✕</button><h2>'+(isN?'المفكرة':'الرزنامة')+'</h2><span class="spacer"></span></div>'
+     +'<div style="display:flex;gap:10px">'+tb('notes','المفكرة')+tb('events','الرزنامة')+'</div>'
+     +list.map(x=>'<div class="sy-group" style="padding:12px 14px"><b>'+nbEsc(x.title)+'</b>'+(isN?'':'<div style="font-size:12.5px;color:var(--muted)">الإشعار: <bdi dir="ltr">'+nbEsc(x.at.replace('T',' '))+'</bdi></div>')+'<div style="white-space:pre-wrap;line-height:1.7;margin:4px 0 8px">'+nbEsc(x.text)+'</div><div style="display:flex;gap:8px"><button type="button" class="sy-cancel" data-edit="'+x.id+'">تعديل</button><button type="button" class="sy-cancel" data-del="'+x.id+'">حذف</button></div></div>').join('')
+     +'<input class="sy-in" id="nbTitle" maxlength="80" placeholder="العنوان" value="'+nbEsc(cur.title)+'">'
+     +'<textarea class="sy-in" id="nbText" rows="6" placeholder="'+(isN?'أضف النص':'تفاصيل الموعد')+'">'+nbEsc(cur.text)+'</textarea>'
+     +(isN?'':'<label for="nbAt">تاريخ ووقت الإشعار</label><input class="sy-in" id="nbAt" type="datetime-local" value="'+nbEsc(cur.at)+'">')
+     +'<button type="button" class="sy-save" data-add="1" style="flex:none;align-self:center;width:60px;height:60px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1" aria-label="'+(edit?'حفظ التعديل':'إضافة')+'">'+(edit?'✓':'+')+'</button></div>';
+  };
+  ov.onclick=async e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.x){ ov.remove(); return; }
+    if(b.dataset.tab){ tab=b.dataset.tab; edit=null; draw(); return; }
+    if(b.dataset.edit){ edit=+b.dataset.edit; draw(); ov.querySelector('#nbTitle').focus(); return; }
+    const arr=D[tab];
+    if(b.dataset.del){ if(!confirm('هل تريد حذف هذا العنصر؟')) return; D[tab]=arr.filter(x=>x.id!==+b.dataset.del); edit=null; }
+    else if(b.dataset.add){
+      const title=ov.querySelector('#nbTitle').value.trim(), text=ov.querySelector('#nbText').value.trim();
+      const at=tab==='events'?ov.querySelector('#nbAt').value:'';
+      if(!title){ showToast('أدخل العنوان'); return; }
+      if(tab==='events'){
+        if(!at){ showToast('حدد تاريخ الإشعار'); return; }
+        try{ if(window.Notification && Notification.permission==='default') Notification.requestPermission(); }catch(err){}
+      }
+      const old=arr.find(x=>x.id===edit), item={id:edit||Date.now(), title, text};
+      if(tab==='events'){ item.at=at; item.done=!!(old&&old.at===at&&old.done); }
+      if(old) arr[arr.indexOf(old)]=item; else arr.push(item);
+      edit=null;
+    } else return;
+    try{ await nbSave(D); }catch(err){ showToast('تعذر الحفظ'); }
+    draw();
+  };
+  draw();
+}
+/* تنبيه المواعيد المستحقة: يعمل أثناء فتح التطبيق، والمواعيد الفائتة تظهر عند فتحه */
+let nbBusy=false;
+async function nbCheck(){
+  const gate=document.getElementById('smart-auth-gate');
+  if(nbBusy || (gate && !gate.classList.contains('hidden')) || document.getElementById('nbAlert')) return;
+  nbBusy=true;
+  try{
+    const D=await nbLoad(), n=new Date(), p=v=>String(v).padStart(2,'0');
+    const now=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+'T'+p(n.getHours())+':'+p(n.getMinutes());
+    const ev=D.events.find(x=>!x.done && x.at<=now);
+    if(ev){
+      ev.done=true; await nbSave(D);
+      try{ if(window.Notification && Notification.permission==='granted') new Notification(ev.title,{body:ev.text}); }catch(e){}
+      const ov=document.createElement('div'); ov.id='nbAlert';
+      ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+      ov.innerHTML='<div role="alertdialog" style="width:100%;max-width:340px;background:var(--cream-2);color:var(--ink);border-radius:20px;padding:20px;text-align:center"><h3>🔔 '+nbEsc(ev.title)+'</h3><p style="white-space:pre-wrap">'+nbEsc(ev.text)+'</p><button type="button" class="sy-save" style="width:100%">حسناً</button></div>';
+      ov.querySelector('button').onclick=()=>ov.remove();
+      document.body.appendChild(ov);
+    }
+  }catch(e){}
+  nbBusy=false;
+}
+setInterval(nbCheck,15000);
+/* ---------------- النسخ التلقائي لملف الإكسيل إلى Google Drive ---------------- */
+const DRV='budget_drive_';
+const drvGet=k=>{try{return localStorage.getItem(DRV+k)||'';}catch(e){return '';}};
+const drvSet=(k,v)=>{try{localStorage.setItem(DRV+k,v);}catch(e){}};
+let drvBusy=false, drvAgain=false;
+async function driveSync(data, manual){
+  const url=drvGet('url'), key=drvGet('key');
+  if(!url||!key){ if(manual) showToast('أدخل الرابط والمفتاح السري أولاً'); return; }
+  drvSet('pending','1');
+  if(drvBusy){ drvAgain=true; return; }
+  drvBusy=true;
+  try{
+    const D=data||JSON.parse(await storageGet(APP_CFG.dataKey,false));
+    const u=new Uint8Array(await xlsExportData(D));
+    let bin=''; for(let i=0;i<u.length;i+=8192) bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+    const res=await (await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:key,data:btoa(bin)})})).json();
+    if(!res.ok) throw new Error(res.error);
+    drvSet('pending',''); drvSet('last',new Date().toLocaleString('fr-FR'));
+    showToast('تم حفظ نسخة في Google Drive');
+  }catch(e){
+    showToast(e.message==='key'?'المفتاح السري غير مطابق':'تعذر الإرسال إلى Drive، ستعاد المحاولة لاحقاً');
+  }
+  drvBusy=false;
+  if(drvAgain){ drvAgain=false; driveSync(null); }
+}
+const drvRetry=()=>{ if(drvGet('pending')) driveSync(null); };
+window.addEventListener('online',drvRetry);
+setTimeout(drvRetry,4000);
 async function renderAppSettings(){
   const darkOn = await getDarkMode();
   const chev = '<svg class="sx-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
@@ -1224,21 +1323,7 @@ async function renderAppSettings(){
           <span class="sy-txt"><b>إعدادات المستخدم</b><small>تغيير اسم المستخدم والقن السري</small></span>${icChev}
         </button>
         <div class="sy-fold" id="syUserFold"><div>
-          <form class="sy-form" id="syUserForm" autocomplete="off">
-            <label for="syUserName">اسم المستخدم</label>
-            <input class="sy-in" id="syUserName" type="text" value="${esc(curUser)}" autocomplete="off">
-            <label for="syPinCur">القن السري الحالي</label>
-            <input class="sy-in" id="syPinCur" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-            <label for="syPinNew">القن السري الجديد (اختياري)</label>
-            <input class="sy-in" id="syPinNew" type="password" inputmode="numeric" autocomplete="off" placeholder="اتركه فارغاً للإبقاء على الحالي">
-            <label for="syPinNew2">تأكيد القن السري الجديد</label>
-            <input class="sy-in" id="syPinNew2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-            <div class="sy-msg" id="syUserMsg" aria-live="polite"></div>
-            <div class="sy-actions">
-              <button type="submit" class="sy-save">حفظ</button>
-              <button type="button" class="sy-cancel" id="syUserCancel">إلغاء</button>
-            </div>
-          </form>
+          <form class="sy-form" id="syUserForm" autocomplete="off"><div class="sy-actions"><button type="button" class="sy-cancel" data-mode="name" aria-expanded="false">تغيير اسم المستخدم</button><button type="button" class="sy-cancel" data-mode="pin" aria-expanded="false">تغيير القن السري</button></div><div data-part="name" hidden><label for="syUserName">اسم المستخدم الجديد</label><input class="sy-in" id="syUserName" type="password" autocomplete="off"></div><div data-part="all" hidden><label for="syPinCur">القن السري الحالي</label><input class="sy-in" id="syPinCur" type="password" placeholder="القن السري" autocomplete="off"></div><div data-part="pin" hidden><label for="syPinNew">القن السري الجديد</label><input class="sy-in" id="syPinNew" type="password" placeholder="القن السري" autocomplete="off"><label for="syPinNew2">تأكيد القن السري الجديد</label><input class="sy-in" id="syPinNew2" type="password" placeholder="القن السري" autocomplete="off"></div><div class="sy-msg" id="syUserMsg" aria-live="polite"></div><div class="sy-actions" data-part="all" hidden><button type="submit" class="sy-save">تأكيد</button></div></form>
         </div></div>
         <button class="sy-row" id="settingsAuthBioBtn">
           <span class="sy-ic">${icFinger}</span>
@@ -1275,9 +1360,27 @@ async function renderAppSettings(){
           </div>
         </div></div>
         <input type="file" id="setFile" accept=".json,application/json" style="display:none">
+        <button class="sy-row" id="drvBtn" type="button" aria-expanded="false">
+          <span class="sy-ic">${icBackup}</span>
+          <span class="sy-txt"><b>النسخ إلى Google Drive</b><small>بعد كل إضافة أو تعديل أو حذف، أو عند الطلب</small></span>${icChev}
+        </button>
+        <div class="sy-fold" id="drvFold"><div><div class="sy-form">
+          <label for="drvUrl">رابط تطبيق الويب</label><input class="sy-in" id="drvUrl" type="url" dir="ltr" autocomplete="off">
+          <label for="drvKey">المفتاح السري</label><input class="sy-in" id="drvKey" type="password" autocomplete="off">
+          <small id="drvLast"></small>
+          <div class="sy-actions"><button type="button" class="sy-save" id="drvSend">حفظ وإرسال الآن</button></div>
+        </div></div></div>
         <button class="sy-row" id="settingsDownloadAppBtn">
           <span class="sy-ic">${icInstall}</span>
           <span class="sy-txt"><b>تحميل التطبيق</b><small>التطبيق في ملف واحد (دون البيانات)</small></span>${icChev}
+        </button>
+      </div>
+    </div>
+    <div class="st-section" style="--i:4">
+      <div class="sy-group">
+        <button class="sy-row" id="settingsNotesBtn" type="button">
+          <span class="sy-ic">${I('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>')}</span>
+          <span class="sy-txt"><b>المفكرة</b><small>الملاحظات والرزنامة</small></span>${icChev}
         </button>
       </div>
     </div>
@@ -1314,6 +1417,7 @@ async function renderAppSettings(){
 
   mountSettingsBar();
   document.getElementById('settingsStatsBtn').onclick = openStatsScreen;
+  document.getElementById('settingsNotesBtn').onclick = ()=>openNotebook('notes');
   document.getElementById('settingsResetBtn').onclick = ()=>{
     const ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -1321,7 +1425,7 @@ async function renderAppSettings(){
     ov.innerHTML = `<form role="dialog" aria-modal="true" aria-label="إعادة الضبط" dir="rtl" autocomplete="off" style="width:100%;max-width:340px;box-sizing:border-box;padding:22px;border-radius:20px;text-align:center;background:${dark?'#222':'#fff'};color:${dark?'#f3f3f3':'#222'};font-family:Tajawal,sans-serif">
       <h3 style="margin:0 0 8px">إعادة الضبط</h3>
       <p style="margin:0 0 14px;line-height:1.7">سيتم حذف جميع العمليات وتصفير أرصدة الحسابات نهائياً.<br>أدخل القن السري للتأكيد.</p>
-      <input class="sy-in" type="password" inputmode="numeric" autocomplete="off" aria-label="القن السري" placeholder="••••" style="text-align:center">
+      <input class="sy-in" type="password" autocomplete="off" aria-label="القن السري" placeholder="القن السري" style="text-align:center">
       <div class="sy-msg" aria-live="polite" style="min-height:22px;margin:8px 0;color:#D63B3B"></div>
       <div style="display:flex;gap:10px"><button type="submit" class="sy-save sy-go" style="flex:1">تأكيد</button><button type="button" class="sy-cancel" style="flex:1">إلغاء</button></div>
     </form>`;
@@ -1352,7 +1456,7 @@ async function renderAppSettings(){
     let raw=null; try{ raw = await storageGet(APP_CFG.dataKey,false); }catch(e){}
     if(!raw){ showToast('لا توجد بيانات لتصديرها بعد'); return; }
     let data; try{ data = JSON.parse(raw); }catch(e){ data = raw; }
-    const pkg = { type: APP_CFG.backupType, version:1, key: APP_CFG.dataKey, timestamp: Date.now(), data };
+    const pkg = { type: APP_CFG.backupType, version:1, key: APP_CFG.dataKey, timestamp: Date.now(), data, notebook: await nbLoad() };
     await shareOrSaveFile(JSON.stringify(pkg), 'application/json', buildStampedFilename(APP_CFG.filePrefix,'json'), 'تم تصدير النسخة الاحتياطية');
   };
   const fileIn = document.getElementById('setFile');
@@ -1367,6 +1471,7 @@ async function renderAppSettings(){
       if(!(APP_CFG.optional||[]).every(k=>pkg.data[k]===undefined||Array.isArray(pkg.data[k]))) throw new Error('bad');
       if(!confirm('سيتم استبدال بيانات '+APP_CFG.label+' الحالية بمحتوى هذا الملف. هل تريد المتابعة؟')) return;
       await storageSet(APP_CFG.dataKey, JSON.stringify(pkg.data), false);
+      if(pkg.notebook) await nbSave(pkg.notebook);
       showToast('تم استيراد البيانات');
       history.back();
     }catch(e){ showToast('الملف غير صالح لهذا التطبيق'); }
@@ -1412,9 +1517,23 @@ async function renderAppSettings(){
       xlsMerge(D, parsed.rows);
       await storageSet(APP_CFG.dataKey, JSON.stringify(D), false);
       showToast('تم دمج '+sim.added+' عملية');
+      driveSync(D);
       history.back();
     }catch(e){ console.error(e); showToast('تعذر حفظ البيانات المستوردة'); }
   };
+  {
+    const g=id=>document.getElementById(id);
+    g('drvUrl').value=drvGet('url'); g('drvKey').value=drvGet('key');
+    const last=()=>g('drvLast').textContent=drvGet('last')?'آخر إرسال ناجح: '+drvGet('last'):'';
+    last();
+    g('drvBtn').onclick=()=>g('drvBtn').setAttribute('aria-expanded',String(g('drvFold').classList.toggle('open')));
+    g('drvSend').onclick=async()=>{
+      const url=g('drvUrl').value.trim();
+      if(url && !url.startsWith('https://script.google.com/')){ showToast('الرابط يجب أن يبدأ بـ https://script.google.com/'); return; }
+      drvSet('url',url); drvSet('key',g('drvKey').value.trim());
+      await driveSync(null,true); last();
+    };
+  }
   document.getElementById('settingsDownloadAppBtn').onclick=()=>{ downloadAppHTML(); };
   document.getElementById('settingsAuthBioBtn').onclick=()=>{ if(window.registerSmartNotebookBiometric) window.registerSmartNotebookBiometric(); };
 
@@ -1434,26 +1553,43 @@ async function renderAppSettings(){
   const userBtn = document.getElementById('settingsUserBtn');
   const form = document.getElementById('syUserForm');
   const msg = document.getElementById('syUserMsg');
-  const setFold = open => { fold.classList.toggle('open', open); userBtn.setAttribute('aria-expanded', String(open)); if(!open){ msg.textContent=''; ['syPinCur','syPinNew','syPinNew2'].forEach(id=>document.getElementById(id).value=''); } };
-  userBtn.onclick = () => setFold(!fold.classList.contains('open'));
-  document.getElementById('syUserCancel').onclick = () => { document.getElementById('syUserName').value = readCreds().username; setFold(false); };
+  let mode='';
+  const $f=id=>document.getElementById(id);
+  const setMode = m => {
+    mode=m; msg.textContent='';
+    ['syPinCur','syPinNew','syPinNew2'].forEach(id=>$f(id).value='');
+    $f('syUserName').value='';
+    form.querySelectorAll('[data-part]').forEach(x=>x.hidden=!(m && (x.dataset.part===m || x.dataset.part==='all')));
+    form.querySelectorAll('[data-mode]').forEach(b=>{ const on=b.dataset.mode===m; b.setAttribute('aria-expanded',String(on)); b.style.background=on?'var(--rose)':''; b.style.color=on?'#fff':''; });
+  };
+  form.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(mode===b.dataset.mode?'':b.dataset.mode));
+  userBtn.onclick = () => { const open=!fold.classList.contains('open'); fold.classList.toggle('open',open); userBtn.setAttribute('aria-expanded',String(open)); setMode(''); };
+  const success = text => {
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML='<div role="alertdialog" aria-label="'+text+'" style="width:100%;max-width:340px;background:var(--cream-2);color:var(--ink);border-radius:20px;padding:22px;text-align:center"><div style="font-size:44px">✅</div><h3>'+text+'</h3><button type="button" class="sy-save" style="width:100%">حسناً</button></div>';
+    ov.querySelector('button').onclick=()=>ov.remove();
+    document.body.appendChild(ov);
+  };
   form.onsubmit = e => {
     e.preventDefault();
-    const cur = readCreds();
-    const name = document.getElementById('syUserName').value.trim();
-    const pinCur = document.getElementById('syPinCur').value.trim();
-    const pinNew = document.getElementById('syPinNew').value.trim();
-    const pinNew2 = document.getElementById('syPinNew2').value.trim();
-    if(pinCur !== cur.pin){ msg.textContent = 'القن السري الحالي غير صحيح.'; return; }
-    if(!name){ msg.textContent = 'أدخل اسم المستخدم.'; return; }
-    if(pinNew){
-      if(pinNew.length < 4){ msg.textContent = 'القن السري الجديد يجب ألا يقل عن 4 خانات.'; return; }
-      if(pinNew !== pinNew2){ msg.textContent = 'تأكيد القن السري غير مطابق.'; return; }
+    if(!mode) return;
+    const cur = readCreds(), next = {username:cur.username, pin:cur.pin};
+    if($f('syPinCur').value.trim() !== cur.pin){ msg.textContent='القن السري الحالي غير صحيح.'; return; }
+    if(mode==='name'){
+      next.username=$f('syUserName').value.trim();
+      if(!next.username){ msg.textContent='أدخل اسم المستخدم.'; return; }
+      if(next.username===cur.username){ msg.textContent='أدخل اسماً مختلفاً عن الحالي.'; return; }
+    }else{
+      next.pin=$f('syPinNew').value.trim();
+      if(!next.pin){ msg.textContent='أدخل القن السري الجديد.'; return; }
+      if(next.pin!==$f('syPinNew2').value.trim()){ msg.textContent='تأكيد القن السري غير مطابق.'; return; }
     }
-    try{ localStorage.setItem(K_CREDS, JSON.stringify({username:name, pin: pinNew || cur.pin})); }
-    catch(err){ msg.textContent = 'تعذر حفظ البيانات على هذا الجهاز.'; return; }
-    setFold(false);
-    showToast('تم تحديث إعدادات المستخدم');
+    try{ localStorage.setItem(K_CREDS, JSON.stringify(next)); }
+    catch(err){ msg.textContent='تعذر حفظ البيانات على هذا الجهاز.'; return; }
+    const done = mode==='name' ? 'تم تغيير اسم المستخدم بنجاح' : 'تم تغيير القن السري بنجاح';
+    setMode('');
+    success(done);
   };
 }
 
@@ -1875,7 +2011,7 @@ const BGT_HTML = `<div class="app">
   <h3 id="catTitle">إضافة فئة</h3>
   <label>اسم الفئة</label><input class="f" id="catName" maxlength="30" placeholder="مثال: ⚽ الرياضة (الأيقونة اختيارية)">
   <div id="catStyleBox">
-  <label>اللون</label><div class="sw-row" id="catColors"></div>
+  <div class="sw-row" id="catColors" hidden></div>
   <div id="catTypeBox"><label>نوع الفئة</label><select id="catType"><option value="need">مصروف — أساسيات</option><option value="want">مصروف — كماليات</option><option value="sav">مصروف — ادخار</option><option value="in">دخل</option></select></div>
   </div>
   <div id="catCeilBox"><label>السقف الشهري (د.م) — اختياري</label><input class="f" id="catCeil" type="number" inputmode="decimal" min="0" placeholder="0"></div>
@@ -1891,8 +2027,8 @@ const BGT_HTML = `<div class="app">
   <div class="seg"><button class="on out" id="bo">مصروف</button><button id="bi">دخل</button></div>
  <label for="opt">نوع العملية</label><select id="opt"></select>
   <label for="am">المبلغ (د.م)</label><input class="f" id="am" type="number" inputmode="decimal" placeholder="0" style="text-align:right;direction:rtl;box-sizing:border-box">
- <label for="ac">الحساب</label><select id="ac"></select>
  <label for="addDate">التاريخ</label><input class="f" id="addDate" type="date">
+ <label for="ac">الحساب</label><select id="ac"></select>
  <button class="go" id="sv">حفظ العملية</button>
 </div></div><div class="sheet-bg" id="txBg"><div class="sheet">
   <h3>تعديل العملية</h3>
@@ -1975,7 +2111,8 @@ applyCatOrder();
 const persist=()=>{try{storageSet('budget:data',JSON.stringify(D),false).catch(()=>{});}catch(e){}};
 /* مرة واحدة: سحب أثر العمليات السابقة لتاريخ البداية من أرصدة الحسابات */
 const needCut=!seeded&&D.balFrom!==BAL_FROM;
-if(needCut)D.tx.forEach(t=>{const ac=D.acc[t.ac];if(ac&&t.d<BAL_FROM)ac.bal=r2((+ac.bal||0)-(t.k==='in'?1:-1)*(t.v!=null?t.v:t.a));});
+const balPrev=D.balFrom||'';
+if(needCut)D.tx.forEach(t=>{const ac=D.acc[t.ac];if(ac&&t.d>=balPrev&&t.d<BAL_FROM)ac.bal=r2((+ac.bal||0)-(t.k==='in'?1:-1)*(t.v!=null?t.v:t.a));});
 D.balFrom=BAL_FROM;
 if(seeded||needCut)persist();
 /* معطيات Classeur1.xlsx: تُدمج مرة واحدة */
@@ -2047,6 +2184,7 @@ function paintSwatches(id,sel){
  box.innerHTML=['',...Object.keys(ACC_COLORS)].map(c=>`<button type="button" data-c="${c}" aria-pressed="${box.dataset.col===c}" aria-label="${c?'لون '+c:'لون تلقائي'}" style="background:${c||'transparent'}">${c?'':'تلقائي'}</button>`).join('');
  box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)paintSwatches(id,b.dataset.c);};
 }
+function accRank(a){const k=a.kind||(a.tag==='دين'?'debt':a.tag==='رقمي'?'digital':(a.tag==='كاش'||a.tag==='نقدي')?'cash':'bank');return {bank:0,cash:1,digital:2}[k]??3;}
 function accTheme(a){
  if(ACC_COLORS[a.col])return ['linear-gradient(135deg,'+ACC_COLORS[a.col]+')',a.col];
  const t=((a.n||'')+' '+(a.b||'')).toLowerCase();
@@ -2094,7 +2232,7 @@ function draw(){
   {const tot=r.assets-r.debt;
  $('accHero').innerHTML=`<small style="display:block">الرصيد الحالي</small><div class="big num" style="margin-bottom:0"><i>د.م</i><span>${tot<0?'−':''}${fmt(Math.abs(tot))}</span></div>`;}
  if(st.acc>=D.acc.length)st.acc=Math.max(0,D.acc.length-1);
- $('accs').innerHTML=D.acc.length?D.acc.map((a,i)=>{const th=accTheme(a),eur=a.cur==='EUR',cash=a.kind==='cash'||a.tag==='نقدي'||a.tag==='كاش',sym=eur?'€':'د.م',bn=a.kind==='bank'?a.n:(cash?'':a.b),br=accBrand(a)||accCode(a),ini=br||(eur?'€':cash?'DH':((bn||a.n||'?').replace(/^ال/,'').trim().charAt(0).toUpperCase()));
+ $('accs').innerHTML=D.acc.length?D.acc.map((a,i)=>[a,i]).sort((x,y)=>accRank(x[0])-accRank(y[0])).map(([a,i])=>{const th=accTheme(a),eur=a.cur==='EUR',cash=a.kind==='cash'||a.tag==='نقدي'||a.tag==='كاش',sym=eur?'€':'د.م',bn=a.kind==='bank'?a.n:(cash?'':a.b),br=accBrand(a)||accCode(a),ini=br||(eur?'€':cash?'DH':((bn||a.n||'?').replace(/^ال/,'').trim().charAt(0).toUpperCase()));
  return `<div class="acc ${i==st.acc?'sel':''}" style="background:${th[0]};--ac:${th[1]}" data-i="${i}"><i class="acc-ghost${br.length>4?' long xl':br.length>2?' long':''}">${br||sym}</i><div class="acc-top"><span class="acc-logo${br.length>4?' long xl':br?' long':''}">${escH(ini)}</span><div class="acc-name"><small>${escH(a.b)}</small></div><button type="button" class="acc-edit" data-edit="${i}" aria-label="تعديل الحساب" title="تعديل أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div><div class="acc-mid">${escH(a.n)}${a.def?' <span class="def-tag">★ افتراضي</span>':''}</div><div class="acc-bot"><div class="acc-amt"><span class="acc-lbl">الرصيد</span><b class="num bal"><bdi><small>${sym}</small></bdi> <bdi dir="ltr">${a.bal<0?'−':''}${fmt(Math.abs(a.bal))}</bdi></b>${eur?`<span class="acc-conv">≈ ${madV(a)<0?'−':''}${fmt(Math.abs(madV(a)))} د.م</span>`:''}</div>${cash?`<span class="acc-coin">${sym}</span>`:'<span class="acc-chip"></span>'}</div></div>`}).join(''):'<p class="ins">لا توجد حسابات بعد. اضغط + لإضافة أول حساب.</p>';
   $('accT').textContent=D.acc.length?'عمليات: '+D.acc[st.acc].n:'عمليات الحساب';
  const at=D.tx.filter(t=>t.ac==st.acc).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
@@ -2215,7 +2353,7 @@ function statsTrend(kind){
   const name=net?'الرصيد الصافي':sel?escH(sel.n):kind==='in'?'المداخيل':'المصاريف';
   return '<div style="border:1px solid rgba(128,128,128,.25);border-radius:16px;margin:10px 12px;padding:14px">'
    +'<b style="font-size:18px">تطور '+name+'</b><div style="opacity:.65;font-size:13px">'+(net?'المداخيل ناقص المصاريف':sel?'نوع العملية':kind==='in'?'هل أكسب أكثر من قبل؟':'هل أنفق أكثر من قبل؟')+'</div>'
-   +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:12px 0"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px"><small style="opacity:.65">'+(isAll?'المجموع الكلي':'مجموع السنة')+'</small><div class="num" style="font-size:24px;font-weight:900">'+mny((net&&total<0?'−':'')+fmtA(Math.abs(total)))+'</div></div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:12px 0"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap"><small style="opacity:.65">'+(isAll?'المجموع الكلي':'مجموع السنة')+'</small><div class="num" style="font-size:20px;font-weight:900">'+mny((net&&total<0?'−':'')+fmtA(Math.abs(total)))+'</div></div><div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap"><small style="opacity:.65">'+'المتوسط'+'</small><div class="num" style="font-size:20px;font-weight:900">'+mny((net&&total<0?'−':'')+fmtA(Math.abs(total/(K.length||1))))+'</div></div></div>'
    +(isAll?'':'<div style="text-align:left"><small style="opacity:.65">مقارنة بالسنة السابقة</small><div dir="ltr" style="font-size:24px;font-weight:700;color:'+(ch===null?'inherit':good?'#2FA84F':'#E0443A')+'">'+(ch===null?'—':(ch>0?'+':'')+ch+'%')+'</div></div>')+'</div>'
    +'<svg viewBox="0 0 372 216" style="width:100%;display:block;direction:ltr" role="img" aria-label="منحنى '+name+'">'+g
    +'<path d="M'+pts.join(' L')+' L'+endX+' '+Y0+' L'+X(0)+' '+Y0+' Z" fill="'+col+'" fill-opacity=".18"/><path d="M'+pts.join(' L')+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'+(isAll?V.map((v,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Yp(v).toFixed(1)+'" r="3.5" fill="'+col+'"/>').join(''):'')+'</svg></div>';
@@ -2427,32 +2565,9 @@ function fillOps(){
  const key=st.kind=='in'?'inn':'out',seen=new Set();
  const L=D.opTypes.filter(o=>o[key]&&CATS[o.cat]).filter(o=>{const n=String(o.name).trim().toLowerCase();if(seen.has(n))return false;seen.add(n);return true;});
  $('opt').innerHTML=L.length?L.map(o=>`<option value="${o.cat}|${escH(o.name)}">${escH(o.name)}</option>`).join(''):'<option value="">لا توجد أنواع عمليات — أضفها من الإعدادات ← الفئات</option>';
- $('opt').insertAdjacentHTML('beforeend','<option value="__new__">＋ عملية جديدة</option>');
  applyOpAmount();
 }
-let addReturn=null;
-$('opt').onchange=()=>{
- if($('opt').value==='__new__'){
-  addReturn={kind:st.kind,am:$('am').value,ac:$('ac').value,auto:amAuto,n:D.opTypes.length};
-  $('bg').classList.remove('open');
-  $('openFill').click();
-  return;
- }
- applyOpAmount();
-};
-new MutationObserver(()=>{
- if(!addReturn||$('fillBg').classList.contains('open'))return;
- const r=addReturn;addReturn=null;
- $('ac').value=r.ac;setKind(r.kind);
- $('am').value=r.am;amAuto=r.auto;
- const last=D.opTypes[D.opTypes.length-1];
- if(D.opTypes.length>r.n&&last&&(r.kind=='in'?last.inn:last.out)){
-  const v=last.cat+'|'+last.name;
-  if(Array.from($('opt').options).some(o=>o.value===v))$('opt').value=v;
- }
- applyOpAmount();
- $('bg').classList.add('open');
-}).observe($('fillBg'),{attributes:true,attributeFilter:['class']});
+$('opt').onchange=applyOpAmount;
 function setKind(k){st.kind=k;$('bo').className=k=='out'?'on out':'';$('bi').className=k=='in'?'on inn':'';fillOps()}
 $('addDate').onchange=applyOpAmount;
 sh.addEventListener('change',e=>{const i=e.target;if(i.matches('input[inputmode="decimal"]')&&i.id!=='acc2Rate'&&i.value!=='')i.value=(+i.value).toFixed(2);},true);
@@ -2470,6 +2585,7 @@ $('sv').onclick=()=>{
  const nt={id:Date.now(),d:$('addDate').value||txDateStr(),k:st.kind,cat,a,ac,nt:'',ot:ot||''};
  D.tx.push(nt);applyTxBal(D,nt,1);
  persist();$('bg').classList.remove('open');draw();
+ driveSync(JSON.parse(JSON.stringify(D)));
 };
 
 /* تعديل أو حذف عملية (من تبويب العمليات في الشريط السفلي ومن عمليات الحساب) */
@@ -2520,6 +2636,7 @@ $('txSave').onclick=()=>{
  t.k=txKind;t.cat=p[0];t.ot=p[1]||'';t.a=a;t.ac=ac;
  t.d=d;applyTxBal(D,t,1);t.nt=$('txNote').value.trim();
  persist();$('txBg').classList.remove('open');draw();showToast('تم تعديل العملية');
+ driveSync(JSON.parse(JSON.stringify(D)));
 };
 $('txDel').onclick=()=>{
  const t=D.tx.find(x=>x.id===txEditId);if(!t)return;
@@ -2531,6 +2648,7 @@ $('txDel').onclick=()=>{
  applyTxBal(D,t,-1);
  D.tx=D.tx.filter(x=>x.id!==t.id);
  persist();$('txBg').classList.remove('open');draw();showToast('تم حذف العملية');
+ driveSync(JSON.parse(JSON.stringify(D)));
 };
 
 /* تعبئة الفئات: ربط أنواع العمليات بالفئات */
@@ -2606,8 +2724,8 @@ function openCatSheet(key,asEnv){
  [...$('catType').options].forEach(o=>{o.hidden=o.disabled=!!asEnv&&(o.value==='sav'||o.value==='in');});
  if(asEnv)$('catTitle').textContent=c?'تعديل الظرف':'إضافة ظرف';
  $('catCeil').value=c&&c.b===0?'0':n2(c&&c.b);
- catCeilVis();$('catBg').classList.add('open');
- setTimeout(()=>$('catName').focus(),50);
+ catCeilVis();$('catSave').style.display=$('catClose').style.display=catEditKey?'none':'';$('catBg').classList.add('open');
+ if(!c)setTimeout(()=>$('catName').focus(),50);
 }
 function catOpRender(){
  const L=D.opTypes.filter(o=>o.cat===catEditKey),td=todayStr();
@@ -2635,16 +2753,16 @@ $('catOpList').onclick=e=>{
 };
 const isEnv=k=>CATS[k].t==='need'||CATS[k].t==='want';
 function catRow(k){const c=CATS[k],env=isEnv(k),w=env?'الظرف':'الفئة';
-  return `<div class="op-row" data-k="${k}">${env?'<span class="drag" title="اسحب لتغيير الترتيب" aria-label="اسحب لتغيير الترتيب">☰</span>':''}<div class="op-name">${c.i} ${escH(c.n)}<span class="op-amt">${env?(c.b?'السقف: '+mny(fmt(c.b)):'دون سقف'):(c.t==='in'?'دخل':'ادخار')}</span></div><button type="button" class="op-edit" data-env="${k}" aria-label="تعديل ${w}" title="تعديل">✎</button><button type="button" class="op-del" data-envdel="${k}" aria-label="حذف ${w}" title="حذف">🗑</button></div>`;}
+  return `<div class="op-row" data-k="${k}"><span class="drag" title="اسحب لتغيير الترتيب" aria-label="اسحب لتغيير الترتيب">☰</span><div class="op-name">${c.i} ${escH(c.n)}<span class="op-amt">${env?(c.b?'السقف: '+mny(fmt(c.b)):'دون سقف'):(c.t==='in'?'دخل':'ادخار')}</span></div><button type="button" class="op-edit" data-env="${k}" aria-label="تعديل ${w}" title="تعديل">✎</button><button type="button" class="op-del" data-envdel="${k}" aria-label="حذف ${w}" title="حذف">🗑</button></div>`;}
 function envList(){
   const K=Object.keys(CATS).filter(k=>!CATS[k].del);
   $('envList').innerHTML=K.filter(isEnv).map(catRow).join('');
   $('catList').innerHTML=K.filter(k=>!isEnv(k)).map(catRow).join('')||'<p class="op-empty">لا توجد فئات أخرى بعد.</p>';
 }
-{const box=$('envList');let row=null;
+for(const box of [$('envList'),$('catList')]){let row=null;
  box.addEventListener('pointerdown',e=>{const h=e.target.closest('.drag');if(!h)return;e.preventDefault();row=h.closest('.op-row');row.classList.add('dragging');box.setPointerCapture(e.pointerId);});
  box.addEventListener('pointermove',e=>{if(!row)return;const next=[...box.children].find(x=>{if(x===row)return false;const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2;});if(row.nextElementSibling!==(next||null))box.insertBefore(row,next||null);});
- const end=()=>{if(!row)return;row.classList.remove('dragging');row=null;D.catOrder=[...box.children].map(x=>x.dataset.k);applyCatOrder();persist();fillCatOptions($('fillCat').value);draw();};
+ const end=()=>{if(!row)return;row.classList.remove('dragging');row=null;D.catOrder=[...$('envList').children,...$('catList').children].map(x=>x.dataset.k).filter(Boolean);applyCatOrder();persist();fillCatOptions($('fillCat').value);draw();};
  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);}
 $('openEnv').onclick=()=>{envList();$('envBg').classList.add('open');};
 function envDelete(k){
@@ -2668,13 +2786,14 @@ $('catType').onchange=catCeilVis;
 $('catColors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;catColor=b.dataset.c;paintColors();};
 $('catClose').onclick=()=>$('catBg').classList.remove('open');
 $('catBg').onclick=e=>{if(e.target.id==='catBg')$('catBg').classList.remove('open');};
-$('catSave').onclick=()=>{
+function catCommit(auto){
+ const fail=(m,el)=>{if(!auto){if(el)el.focus();showToast(m);}};
  const n=cleanTxt($('catName').value),ic='';
- if(!n){$('catName').focus();showToast('أدخل اسم الفئة');return;}
- if(Object.keys(CATS).some(k=>k!==catEditKey&&!CATS[k].del&&CATS[k].n===n)){showToast('توجد فئة بنفس الاسم');return;}
+ if(!n){fail('أدخل اسم الفئة',$('catName'));return;}
+ if(Object.keys(CATS).some(k=>k!==catEditKey&&!CATS[k].del&&CATS[k].n===n)){fail('توجد فئة بنفس الاسم');return;}
  const old=catEditKey&&CATS[catEditKey].t,t=old||$('catType').value;
  const raw=$('catCeil').value.trim(),b=raw===''?0:parseFloat(raw);
- if(isNaN(b)||b<0){$('catCeil').focus();showToast('أدخل سقفاً صالحاً');return;}
+ if(isNaN(b)||b<0){fail('أدخل سقفاً صالحاً',$('catCeil'));return;}
  let key=catEditKey;
  if(!key){
   key='c'+Date.now();
@@ -2686,10 +2805,12 @@ $('catSave').onclick=()=>{
   if(cc){cc.n=n;cc.i=ic;cc.c=catColor;cc.t=t;}else{D.catOv[key]={n:n,i:ic,c:catColor,t:t};}
  }
  if(t==='need'||t==='want'){CATS[key].b=Math.round(b);D.ceilings=D.ceilings||{};D.ceilings[key]=CATS[key].b;}
- persist();$('catBg').classList.remove('open');
+ persist();if(!auto)$('catBg').classList.remove('open');
  fillCatOptions(key);fillReset();fillList();envList();draw();
- {const w=(t==='need'||t==='want')?'الظرف':'الفئة';showToast(catEditKey?'تم تعديل '+w:'تمت إضافة '+w+' «'+n+'»');}
-};
+ if(!auto){const w=(t==='need'||t==='want')?'الظرف':'الفئة';showToast('تمت إضافة '+w+' «'+n+'»');}
+}
+$('catSave').onclick=()=>catCommit(false);
+$('catName').oninput=$('catCeil').oninput=()=>{if(catEditKey)catCommit(true);};
 $('fillClose').onclick=()=>$('fillBg').classList.remove('open');
 $('fillBg').onclick=e=>{if(e.target.id==='fillBg')$('fillBg').classList.remove('open');};
 draw();
@@ -2740,6 +2861,7 @@ draw();
     sessionStorage.removeItem(K_UNLOCKED);
     pinIn.value = '';
     gate.classList.remove('hidden');
+    window.dispatchEvent(new Event('app-locked'));
   }
 
   function bioSupported() {
@@ -2765,7 +2887,7 @@ draw();
         rp: { name: 'مدبر الميزانية' },
         user: {
           id: crypto.getRandomValues(new Uint8Array(16)),
-          name: creds.username,
+          name: 'مستخدم التطبيق',
           displayName: 'مدبر الميزانية'
         },
         pubKeyCredParams: [
@@ -2809,23 +2931,39 @@ draw();
     alert('تم تحديث اسم المستخدم والقن السري بنجاح.');
   };
 
+  function appDialog(title, text, withPin) {
+    return new Promise(function (resolve) {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+      ov.innerHTML = '<form role="dialog" aria-modal="true" dir="rtl" autocomplete="off" style="width:100%;max-width:340px;background:var(--cream-2);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;font-family:Tajawal,sans-serif"><h3 style="margin:0 0 10px"></h3><p style="margin:0 0 14px;line-height:1.7"></p>' +
+        (withPin ? '<input class="sy-in" type="password" autocomplete="off" aria-label="القن السري" placeholder="القن السري" style="text-align:center;margin-bottom:14px">' : '') +
+        '<div style="display:flex;gap:10px"><button type="submit" class="sy-save">' + (withPin ? 'تأكيد' : 'حسناً') + '</button>' +
+        (withPin ? '<button type="button" class="sy-cancel">إلغاء</button>' : '') + '</div></form>';
+      ov.querySelector('h3').textContent = title;
+      ov.querySelector('p').textContent = text;
+      const input = ov.querySelector('input'), cancel = ov.querySelector('.sy-cancel');
+      const close = function (v) { ov.remove(); resolve(v); };
+      ov.querySelector('form').onsubmit = function (e) { e.preventDefault(); close(input ? input.value : true); };
+      if (cancel) cancel.onclick = function () { close(null); };
+      document.body.appendChild(ov);
+      if (input) input.focus();
+    });
+  }
+
   window.registerSmartNotebookBiometric = async function () {
-    const cur = getCreds();
-    const verify = prompt('أدخل القن السري لتفعيل أو تحديث البصمة الذكية:');
+    const verify = await appDialog('البصمة الذكية', 'أدخل القن السري لتفعيل أو تحديث البصمة الذكية.', true);
     if (verify === null) return;
-    if (verify.trim() !== cur.pin) {
-      alert('القن السري غير صحيح.');
-      return;
+    if (verify.trim() !== getCreds().pin) {
+      return appDialog('تعذر التفعيل', 'القن السري غير صحيح.');
     }
     if (!bioSupported()) {
-      alert('البصمة تتطلب فتح التطبيق عبر رابط https (أو localhost) وجهازاً يدعم البصمة. لا يمكن تفعيلها من ملف محلي.');
-      return;
+      return appDialog('البصمة غير متاحة', 'تتطلب البصمة فتح التطبيق عبر رابط https (أو localhost) وجهازاً يدعمها، ولا يمكن تفعيلها من ملف محلي.');
     }
     try {
       const ok = await enrollBiometricCredential();
-      alert(ok ? 'تم ربط البصمة الذكية بهذا الجهاز بنجاح.' : 'تعذر ربط البصمة.');
+      await appDialog(ok ? 'تمت العملية بنجاح' : 'تعذر التفعيل', ok ? 'تم ربط البصمة الذكية بهذا الجهاز.' : 'تعذر ربط البصمة.');
     } catch (e) {
-      alert(bioErrorText(e));
+      await appDialog('تعذر التفعيل', bioErrorText(e));
     }
   };
 
@@ -2894,11 +3032,42 @@ draw();
     }
   });
 
+  /* الدخول بلمس المستشعر مباشرة: يُطلب التحقق تلقائياً عند ظهور شاشة الدخول، والزر يظهر فقط عند تعذر ذلك */
+  let bioAutoBusy = false;
+  async function autoBio() {
+    const id = localStorage.getItem(K_BIO);
+    if (bioAutoBusy || document.hidden || gate.classList.contains('hidden') || !bioSupported() || !id || id === 'local-pin-bio') return;
+    bioAutoBusy = true;
+    bioBtn.style.display = 'none';
+    try {
+      const rawId = Uint8Array.from(atob(id), function (c) { return c.charCodeAt(0); });
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          allowCredentials: [{ id: rawId, type: 'public-key', transports: ['internal'] }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      if (assertion) unlock();
+    } catch (e) { /* أُلغي الطلب أو منعه المتصفح */ }
+    bioBtn.style.display = '';
+    bioAutoBusy = false;
+  }
+
   if (sessionStorage.getItem(K_UNLOCKED) === '1') {
     gate.classList.add('hidden');
   } else {
     userIn.value = getCreds().username;
+    setTimeout(autoBio, 300);
   }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) setTimeout(autoBio, 300);
+  });
+  window.addEventListener('app-locked', function () {
+    userIn.value = getCreds().username;
+    setTimeout(autoBio, 300);
+  });
 })();
 </script>
 <script>
